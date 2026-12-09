@@ -1,0 +1,237 @@
+import { useId, useState, type ComponentProps, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { ApiError, mediaUrl, reports, type ItemSummary } from '../api'
+import { useAuth } from '../auth/AuthContext'
+import { countryName } from '../countries'
+import { formatDate } from '../format'
+import { t, type MessageKey } from '../i18n'
+import { Alert, Button } from './ui'
+
+export function StatusBadge({ status }: { status: string }) {
+  const styles: Record<string, string> = {
+    open: 'bg-emerald-100 text-emerald-900',
+    claim_pending: 'bg-amber-100 text-amber-900',
+    returned: 'bg-sky-100 text-sky-900',
+    draft: 'bg-slate-200 text-slate-800',
+    closed: 'bg-slate-200 text-slate-800',
+    expired: 'bg-slate-200 text-slate-800',
+    hidden: 'bg-red-100 text-red-900',
+    removed: 'bg-red-100 text-red-900',
+  }
+  // The label is always text, so status is never shown by colour alone.
+  return (
+    <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${styles[status] ?? 'bg-slate-200'}`}>
+      {t(`status.${status}` as MessageKey)}
+    </span>
+  )
+}
+
+export function TypeBadge({ type }: { type: string }) {
+  const lost = type === 'LOST'
+  return (
+    <span
+      className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide ${
+        lost ? 'bg-rose-100 text-rose-900' : 'bg-teal-100 text-teal-900'
+      }`}
+    >
+      {t(`type.${type}` as MessageKey)}
+    </span>
+  )
+}
+
+export function ItemCard({ item, timeZone }: { item: ItemSummary; timeZone: string }) {
+  return (
+    <Link
+      to={`/items/${item.id}`}
+      className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 transition hover:shadow-md"
+    >
+      <div className="aspect-[4/3] bg-slate-100">
+        {item.thumb_url ? (
+          <img src={mediaUrl(item.thumb_url)} alt="" loading="lazy" className="h-full w-full object-cover" />
+        ) : (
+          <div className="grid h-full place-items-center text-sm text-slate-500">No photo</div>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <TypeBadge type={item.report_type} />
+          {item.status !== 'open' && <StatusBadge status={item.status} />}
+        </div>
+        <h3 className="font-semibold leading-snug group-hover:text-brand-700">{item.title}</h3>
+        <p className="text-sm text-slate-600">
+          {item.city}, {countryName(item.country_code)}
+        </p>
+        <p className="mt-auto text-xs text-slate-500">
+          {item.report_type === 'LOST' ? 'Lost' : 'Found'} {formatDate(item.event_at, timeZone)} · {item.category_name}
+        </p>
+      </div>
+    </Link>
+  )
+}
+
+export function Pagination({ page, total, pageSize, onChange }: { page: number; total: number; pageSize: number; onChange: (p: number) => void }) {
+  const pages = Math.max(1, Math.ceil(total / pageSize))
+  if (pages <= 1) return null
+  return (
+    <nav aria-label="Pagination" className="mt-6 flex items-center justify-center gap-3">
+      <Button variant="secondary" disabled={page <= 1} onClick={() => onChange(page - 1)}>
+        {t('common.previous')}
+      </Button>
+      <span className="text-sm text-slate-600">
+        Page {page} of {pages}
+      </span>
+      <Button variant="secondary" disabled={page >= pages} onClick={() => onChange(page + 1)}>
+        {t('common.next')}
+      </Button>
+    </nav>
+  )
+}
+
+export function Spinner() {
+  return (
+    <p role="status" className="py-10 text-center text-slate-600">
+      {t('common.loading')}
+    </p>
+  )
+}
+
+export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+      <p className="font-semibold">{title}</p>
+      {children && <div className="mt-2 text-sm text-slate-600">{children}</div>}
+    </div>
+  )
+}
+
+export function SelectField({ label, children, className = '', ...props }: ComponentProps<'select'> & { label: string }) {
+  const id = useId()
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="block text-sm font-medium text-slate-800">
+        {label}
+      </label>
+      <select id={id} {...props} className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm">
+        {children}
+      </select>
+    </div>
+  )
+}
+
+export function TextAreaField({
+  label, error, hint, className = '', ...props
+}: ComponentProps<'textarea'> & { label: string; error?: string; hint?: string }) {
+  const id = useId()
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="block text-sm font-medium text-slate-800">
+        {label}
+      </label>
+      <textarea
+        id={id}
+        rows={4}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-e` : hint ? `${id}-h` : undefined}
+        {...props}
+        className={`mt-1 block w-full rounded-lg border bg-white px-3 py-2.5 text-sm shadow-sm ${error ? 'border-red-500' : 'border-slate-300'}`}
+      />
+      {error ? (
+        <p id={`${id}-e`} className="mt-1 text-sm text-red-700">{error}</p>
+      ) : hint ? (
+        <p id={`${id}-h`} className="mt-1 text-sm text-slate-600">{hint}</p>
+      ) : null}
+    </div>
+  )
+}
+
+export function Panel({ title, children, tone = 'plain' }: { title?: string; children: ReactNode; tone?: 'plain' | 'warn' | 'info' }) {
+  const tones = { plain: 'bg-white ring-slate-200', warn: 'bg-amber-50 ring-amber-200', info: 'bg-brand-50 ring-brand-100' }
+  return (
+    <section className={`rounded-2xl p-5 shadow-sm ring-1 ${tones[tone]}`}>
+      {title && <h2 className="mb-3 text-lg font-semibold">{title}</h2>}
+      {children}
+    </section>
+  )
+}
+
+// A button that asks "are you sure?" first (PRD UX: confirm before deleting or closing).
+export function ConfirmButton({
+  label, confirmLabel, message, onConfirm, variant = 'secondary',
+}: { label: string; confirmLabel?: string; message: string; onConfirm: () => Promise<void> | void; variant?: 'secondary' | 'danger' }) {
+  const [asking, setAsking] = useState(false)
+  const [busy, setBusy] = useState(false)
+  if (!asking) {
+    return <Button variant={variant} onClick={() => setAsking(true)}>{label}</Button>
+  }
+  return (
+    <div role="alertdialog" aria-label={message} className="rounded-lg bg-slate-50 p-3 ring-1 ring-slate-200">
+      <p className="text-sm">{message}</p>
+      <div className="mt-2 flex gap-2">
+        <Button
+          variant={variant === 'danger' ? 'danger' : 'primary'}
+          loading={busy}
+          onClick={async () => {
+            setBusy(true)
+            try {
+              await onConfirm()
+            } finally {
+              setBusy(false)
+              setAsking(false)
+            }
+          }}
+        >
+          {confirmLabel ?? label}
+        </Button>
+        <Button variant="secondary" onClick={() => setAsking(false)}>{t('common.cancel')}</Button>
+      </div>
+    </div>
+  )
+}
+
+const REASONS: [string, string][] = [
+  ['scam', 'Scam or fraud'], ['spam', 'Spam'], ['sensitive_data', 'Shows sensitive personal data'],
+  ['prohibited_item', 'Prohibited or dangerous item'], ['inappropriate', 'Inappropriate content'],
+  ['harassment', 'Harassment'], ['other', 'Something else'],
+]
+
+export function ReportButton({ targetType, targetId }: { targetType: string; targetId: string }) {
+  const { user } = useAuth()
+  const [open, setOpen] = useState(false)
+  const [reason, setReason] = useState('scam')
+  const [details, setDetails] = useState('')
+  const [state, setState] = useState<{ kind: 'success' | 'error'; text: string } | null>(null)
+  const [busy, setBusy] = useState(false)
+  if (!user) return null
+
+  async function submit() {
+    setBusy(true)
+    try {
+      setState({ kind: 'success', text: (await reports.flag(targetType, targetId, reason, details)).message })
+    } catch (e) {
+      setState({ kind: 'error', text: e instanceof ApiError ? e.message : 'Something went wrong.' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (!open) {
+    return <button onClick={() => setOpen(true)} className="text-sm text-slate-600 underline">Report a problem</button>
+  }
+  return (
+    <div className="mt-2 space-y-3 rounded-lg bg-slate-50 p-4 ring-1 ring-slate-200">
+      {state && <Alert kind={state.kind}>{state.text}</Alert>}
+      {state?.kind !== 'success' && (
+        <>
+          <SelectField label="What is wrong?" value={reason} onChange={(e) => setReason(e.target.value)}>
+            {REASONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </SelectField>
+          <TextAreaField label="Details (optional)" value={details} maxLength={1000} onChange={(e) => setDetails(e.target.value)} />
+          <div className="flex gap-2">
+            <Button loading={busy} onClick={() => void submit()}>Send report</Button>
+            <Button variant="secondary" onClick={() => setOpen(false)}>{t('common.cancel')}</Button>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}

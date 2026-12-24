@@ -223,7 +223,10 @@ CATEGORY_KEYWORDS = {
     "wallet or purse": ["wallet", "purse", "cardholder", "coin pouch"],
     "keys": ["key", "keys", "keychain", "fob", "car key", "house key"],
     "glasses or sunglasses": ["glasses", "sunglasses", "spectacles", "ray-ban"],
-    "watch or jewellery": ["watch", "ring", "bracelet", "necklace", "earring", "rolex", "apple watch"],
+    "watch or jewellery": [
+        "watch", "bracelet", "necklace", "earring", "rolex", "apple watch",
+        "wedding ring", "engagement ring", "gold ring", "silver ring", "diamond ring", "jewellery", "jewelry",
+    ],
     "jacket or coat": ["jacket", "coat", "hoodie", "sweater", "scarf"],
     "passport": ["passport"],
     "id card or licence": ["id card", "driver", "licence", "license", "student id"],

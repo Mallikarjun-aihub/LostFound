@@ -84,6 +84,11 @@ def test_matching_visual_similarity_and_ai_assistant(client, emails):
     # AI suggest & help
     sug = client.post("/ai/suggest-listing", json={"title": "Lost my iPhone", "description": "Black phone"}).json()
     assert sug["suggested_category"]["name"] == "Phone"
+    sug_keys = client.post("/ai/suggest-listing", json={
+        "title": "Three keys on a green ring with a bottle opener",
+        "description": "Found near the park bench",
+    }).json()
+    assert sug_keys["suggested_category"]["name"] == "Keys"
     hlp = client.post("/ai/help", json={"query": "How do I prove ownership and claim?"}).json()
     assert "verification questions" in hlp["answer"].lower()
 

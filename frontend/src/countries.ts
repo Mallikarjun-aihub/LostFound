@@ -12,6 +12,7 @@ export const COUNTRY_CODES = (
 
 const names = new Intl.DisplayNames(['en'], { type: 'region' })
 export const countryName = (code: string) => {
+  if (!code || code.toUpperCase() === 'XX') return ''
   try {
     return names.of(code) ?? code
   } catch {

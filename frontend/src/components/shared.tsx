@@ -64,7 +64,7 @@ export function ItemCard({ item, timeZone }: { item: ItemSummary; timeZone: stri
         </div>
         <h3 className="font-semibold leading-snug text-slate-900 group-hover:text-brand-700">{item.title}</h3>
         <p className="text-sm text-slate-600">
-          {item.city}, {countryName(item.country_code)}
+          {[item.city, countryName(item.country_code)].filter(Boolean).join(', ')}
         </p>
         <p className="mt-auto pt-1 text-xs text-slate-500">
           {item.report_type === 'LOST' ? 'Lost' : 'Found'} {formatDate(item.event_at, timeZone)} · {item.category_name}

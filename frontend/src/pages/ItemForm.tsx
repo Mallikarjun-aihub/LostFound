@@ -17,7 +17,7 @@ const schema = z.object({
   title: z.string().trim().min(3, 'Enter at least 3 characters').max(120),
   description: z.string().trim().min(10, 'Describe it in at least 10 characters').max(2000),
   event_at: z.string().min(1, 'Choose when'),
-  country_code: z.string().length(2, 'Choose a country'),
+  country_code: z.string(),
   region: z.string().max(100),
   city: z.string().trim().min(1, 'Enter a city').max(100),
   approximate_location: z.string().max(200),
@@ -75,7 +75,8 @@ function FormBody({ type, item }: { type: 'LOST' | 'FOUND'; item?: Item }) {
     defaultValues: {
       title: item?.title ?? '', description: item?.description ?? '',
       event_at: item ? toLocalInput(item.event_at) : nowLocalInput(),
-      country_code: item?.country_code ?? '', region: item?.region ?? '', city: item?.city ?? '',
+      country_code: item?.country_code && item.country_code !== 'XX' ? item.country_code : '',
+      region: item?.region ?? '', city: item?.city ?? '',
       approximate_location: item?.approximate_location ?? '', venue: item?.venue ?? '',
       private_details: item?.private?.details ?? '', q1: qs[0] ?? '', q2: qs[1] ?? '', q3: qs[2] ?? '',
     },
@@ -92,7 +93,7 @@ function FormBody({ type, item }: { type: 'LOST' | 'FOUND'; item?: Item }) {
 
     const payload: ItemInput = {
       title: values.title, description: values.description, category_id: categoryId,
-      event_at: new Date(values.event_at).toISOString(), country_code: values.country_code,
+      event_at: new Date(values.event_at).toISOString(), country_code: values.country_code || 'XX',
       region: values.region.trim() || null, city: values.city, approximate_location: values.approximate_location.trim() || null,
       venue: values.venue.trim() || null, latitude: lat, longitude: lng,
       organization_id: orgId || null, reward_note: rewardNote.trim() || null,
@@ -244,11 +245,11 @@ function FormBody({ type, item }: { type: 'LOST' | 'FOUND'; item?: Item }) {
           <TextField label={found ? 'When did you find it?' : 'When did you lose it?'} type="datetime-local" max={nowLocalInput()}
             hint="Your best estimate is fine." error={errors.event_at?.message} {...register('event_at')} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <SelectField label="Country" {...register('country_code')}>
-              <option value="">Choose…</option>
+            <TextField label="City" error={errors.city?.message} {...register('city')} />
+            <SelectField label="Country (optional)" {...register('country_code')}>
+              <option value="">Any / not specified</option>
               {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
             </SelectField>
-            <TextField label="City" error={errors.city?.message || errors.country_code?.message} {...register('city')} />
             <TextField label="State or region (optional)" {...register('region')} />
             <TextField label="Area or neighbourhood (optional)" hint="Approximate only. Never your home address." {...register('approximate_location')} />
           </div>
@@ -258,9 +259,22 @@ function FormBody({ type, item }: { type: 'LOST' | 'FOUND'; item?: Item }) {
               type="button"
               variant="secondary"
               onClick={() => {
-                navigator.geolocation?.getCurrentPosition((pos) => {
-                  setLat(Number(pos.coords.latitude.toFixed(2)))
-                  setLng(Number(pos.coords.longitude.toFixed(2)))
+                navigator.geolocation?.getCurrentPosition(async (pos) => {
+                  const la = Number(pos.coords.latitude.toFixed(2))
+                  const lo = Number(pos.coords.longitude.toFixed(2))
+                  setLat(la)
+                  setLng(lo)
+                  try {
+                    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${la}&lon=${lo}`)
+                    if (r.ok) {
+                      const d = await r.json() as { address?: { city?: string; town?: string; village?: string; country_code?: string } }
+                      const c = d.address?.city || d.address?.town || d.address?.village
+                      if (c && !getValues('city')) setValue('city', c)
+                      if (d.address?.country_code && !getValues('country_code')) {
+                        setValue('country_code', d.address.country_code.toUpperCase())
+                      }
+                    }
+                  } catch { /* optional reverse geocode */ }
                 })
               }}
             >

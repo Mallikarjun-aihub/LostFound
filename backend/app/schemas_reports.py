@@ -36,7 +36,7 @@ class ItemFields(BaseModel):
     description: Annotated[str, StringConstraints(strip_whitespace=True, min_length=10, max_length=2000)]
     category_id: int
     event_at: datetime
-    country_code: Annotated[str, Field(pattern=r"^[A-Za-z]{2}$")]
+    country_code: Annotated[str, Field(pattern=r"^[A-Za-z]{2}$")] = "XX"
     region: Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)] | None = None
     city: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
     approximate_location: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] | None = None

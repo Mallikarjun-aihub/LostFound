@@ -4,7 +4,7 @@ import { aiApi, claimsApi, discoveryApi, errorMessage, mediaUrl, reports, type I
 import { useAuth } from '../auth/AuthContext'
 import { Alert, Button } from '../components/ui'
 import {
-  ConfirmButton, Panel, ReportButton, SelectField, Spinner, StatusBadge, TextAreaField, TypeBadge,
+  ConfirmButton, Panel, ReportButton, Spinner, StatusBadge, TextAreaField, TypeBadge,
 } from '../components/shared'
 import { countryName } from '../countries'
 import { formatDate, formatDateTime } from '../format'
@@ -81,7 +81,6 @@ export default function ItemDetail() {
 
       <aside className="space-y-4 self-start">
         {item.is_mine ? <OwnerActions item={item} onChange={reload} /> : <VisitorActions item={item} />}
-        {user && !item.is_mine && <SaveAndMessageBox item={item} />}
         <Panel tone="info" title="Stay safe">
           <p className="text-sm text-slate-700">
             Meet in a public, staffed place. Never share passwords, PINs or bank codes. <Link to="/safety" className="font-semibold text-brand-700 underline">Safety guide</Link>
@@ -291,7 +290,12 @@ function VisitorPrimaryActions({ item }: { item: Item }) {
   const navigate = useNavigate()
   const [chatErr, setChatErr] = useState('')
   const [chatBusy, setChatBusy] = useState(false)
+  const [saved, setSaved] = useState(false)
   const found = item.report_type === 'FOUND'
+
+  useEffect(() => {
+    discoveryApi.savedItems().then((list) => setSaved(list.some((i) => i.id === item.id))).catch(() => {})
+  }, [item.id])
 
   async function contactNow() {
     setChatErr('')
@@ -305,6 +309,16 @@ function VisitorPrimaryActions({ item }: { item: Item }) {
     }
   }
 
+  async function toggleSave() {
+    if (saved) {
+      await discoveryApi.unsaveItem(item.id)
+      setSaved(false)
+    } else {
+      await discoveryApi.saveItem(item.id)
+      setSaved(true)
+    }
+  }
+
   return (
     <>
       <Panel title={found ? 'Is this yours?' : 'Did you find this?'}>
@@ -312,15 +326,18 @@ function VisitorPrimaryActions({ item }: { item: Item }) {
           {chatErr && <Alert kind="error">{chatErr}</Alert>}
           <p className="text-sm text-slate-600">
             {found
-              ? 'Message the finder directly in private chat to verify and arrange pickup.'
+              ? 'Message the finder directly in private chat without sharing your phone or email.'
               : 'Message the owner directly in private chat without sharing your phone or email.'}
           </p>
           <Button className="w-full" loading={chatBusy} onClick={contactNow}>
             {found ? 'Contact finder' : 'Contact owner'}
           </Button>
+          <Button variant="secondary" className="w-full" onClick={toggleSave}>
+            {saved ? 'Saved (click to remove)' : 'Save listing'}
+          </Button>
         </div>
       </Panel>
-      {found ? <ClaimForm item={item} /> : <ResponseForm item={item} />}
+      {found && <ClaimForm item={item} />}
     </>
   )
 }
@@ -373,104 +390,6 @@ function ClaimForm({ item }: { item: Item }) {
           </div>
         </div>
       )}
-    </Panel>
-  )
-}
-
-function ResponseForm({ item }: { item: Item }) {
-  const [open, setOpen] = useState(false)
-  const mine = useApi(() => (open ? reports.mine({ type: 'FOUND' }) : Promise.resolve(null)), [open])
-  const [message, setMessage] = useState('')
-  const [foundId, setFoundId] = useState('')
-  const [photo, setPhoto] = useState<File | null>(null)
-  const [state, setState] = useState<{ kind: 'success' | 'error'; text: string } | null>(null)
-  const [busy, setBusy] = useState(false)
-  const options = mine.data?.items.filter((i) => i.status === 'open') ?? []
-
-  if (!open) {
-    return (
-      <Panel title="Did you find this?">
-        <p className="mb-3 text-sm text-slate-600">Message the owner without sharing your contact details.</p>
-        <Button className="w-full" onClick={() => setOpen(true)}>I may have found this</Button>
-      </Panel>
-    )
-  }
-  if (state?.kind === 'success') return <Panel title="Sent"><Alert kind="success">{state.text}</Alert></Panel>
-  return (
-    <Panel title="I may have found this">
-      <div className="space-y-4">
-        {state && <Alert kind={state.kind}>{state.text}</Alert>}
-        <TextAreaField label="Describe what you found" hint="Where and when? What does it look like?" maxLength={1000} value={message} onChange={(e) => setMessage(e.target.value)} />
-        {options.length > 0 && (
-          <SelectField label="Link your found report (optional)" value={foundId} onChange={(e) => setFoundId(e.target.value)}>
-            <option value="">None</option>
-            {options.map((o) => <option key={o.id} value={o.id}>{o.title}</option>)}
-          </SelectField>
-        )}
-        <div>
-          <label className="block text-sm font-medium text-slate-800">Optional photo</label>
-          <input type="file" accept="image/jpeg,image/png,image/webp" className="mt-1 text-xs"
-            onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
-        </div>
-        <div className="flex gap-2">
-          <Button loading={busy} disabled={message.trim().length < 10} onClick={async () => {
-            setBusy(true)
-            try {
-              const res = await reports.respond(item.id, message.trim(), foundId || null)
-              if (photo) await reports.uploadResponseImage(res.id, photo)
-              setState({ kind: 'success', text: 'Sent. The owner can reply by asking you to publish a found report.' })
-            }
-            catch (e) { setState({ kind: 'error', text: errorMessage(e) }); setBusy(false) }
-          }}>Send</Button>
-          <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
-        </div>
-      </div>
-    </Panel>
-  )
-}
-
-function SaveAndMessageBox({ item }: { item: Item }) {
-  const navigate = useNavigate()
-  const [saved, setSaved] = useState(false)
-  const [err, setErr] = useState('')
-
-  useEffect(() => {
-    discoveryApi.savedItems().then((list) => setSaved(list.some((i) => i.id === item.id))).catch(() => {})
-  }, [item.id])
-
-  async function toggleSave() {
-    if (saved) {
-      await discoveryApi.unsaveItem(item.id)
-      setSaved(false)
-    } else {
-      await discoveryApi.saveItem(item.id)
-      setSaved(true)
-    }
-  }
-
-  async function startChat() {
-    setErr('')
-    try {
-      await discoveryApi.startConversation(item.id)
-      navigate('/messages')
-    } catch (e) {
-      setErr(errorMessage(e))
-    }
-  }
-
-  return (
-    <Panel title="Actions">
-      <div className="space-y-2">
-        {err && <Alert kind="error">{err}</Alert>}
-        <Button variant="secondary" className="w-full" onClick={toggleSave}>
-          {saved ? 'Saved (click to remove)' : 'Save listing'}
-        </Button>
-        {(item.status === 'open' || item.status === 'claim_pending') && (
-          <Button variant="secondary" className="w-full" onClick={startChat}>
-            Message owner
-          </Button>
-        )}
-      </div>
     </Panel>
   )
 }

@@ -280,9 +280,6 @@ function VisitorActions({ item }: { item: Item }) {
       </Panel>
     )
   }
-  if (!user.email_verified) {
-    return <Panel title={found ? 'Is this yours?' : 'Did you find this?'}><p className="text-sm text-amber-800">Verify your email first. Check your inbox for the link.</p></Panel>
-  }
   return (
     <div className="space-y-4">
       <VisitorPrimaryActions item={item} />

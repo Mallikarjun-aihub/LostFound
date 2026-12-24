@@ -114,7 +114,7 @@ export default function Layout() {
           </nav>
         </div>
       </header>
-      <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 focus:outline-none">
         <Outlet />
       </main>
       <footer className="border-t border-slate-200 bg-white">

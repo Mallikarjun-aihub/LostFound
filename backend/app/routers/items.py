@@ -265,8 +265,6 @@ def update_item(item_id: uuid.UUID, body: ItemUpdate, user: User = Depends(get_c
             raise HTTPException(status_code=422, detail="questions_only_for_found")
         if item.status == "claim_pending":
             raise HTTPException(status_code=409, detail="questions_locked")  # open claims refer to them
-        if item.status != "draft" and not questions:
-            raise HTTPException(status_code=422, detail="question_required")
     if questions is not None or private_details != "__unset__":
         if item.private is None:
             item.private = PrivateItemDetail(verification_questions=[])

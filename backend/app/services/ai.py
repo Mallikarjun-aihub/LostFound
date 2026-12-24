@@ -240,7 +240,7 @@ def suggest_listing_details(title: str, description: str, categories: list[Categ
         if cat.is_blocked or not cat.is_active:
             continue
         kws = CATEGORY_KEYWORDS.get(cat.name.lower(), [cat.name.lower()])
-        if any(kw in text for kw in kws):
+        if any(re.search(rf"\b{re.escape(kw)}\b", text) for kw in kws):
             suggested_cat = {"id": cat.id, "name": cat.name}
             break
 

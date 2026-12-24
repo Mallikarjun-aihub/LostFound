@@ -42,14 +42,18 @@ function MapBrowse({ items }: { items: ItemSummary[] }) {
             </pattern>
           </defs>
           <rect width="100" height="60" fill="url(#grid)" />
-          {withCoords.map((item) => {
-            const x = 8 + ((item.longitude! - minLng) / (maxLng - minLng || 1)) * 84
-            const y = 52 - ((item.latitude! - minLat) / (maxLat - minLat || 1)) * 44
+          {withCoords.map((item, idx) => {
+            const baseX = 8 + ((item.longitude! - minLng) / (maxLng - minLng || 1)) * 84
+            const baseY = 52 - ((item.latitude! - minLat) / (maxLat - minLat || 1)) * 44
+            // Spread markers slightly if multiple items share rounded coordinates
+            const angle = idx * 2.4
+            const x = Math.max(5, Math.min(95, baseX + Math.cos(angle) * (withCoords.length > 1 ? 2.5 : 0)))
+            const y = Math.max(6, Math.min(54, baseY + Math.sin(angle) * (withCoords.length > 1 ? 2.5 : 0)))
             return (
-              <g key={item.id}>
-                <circle cx={x} cy={y} r="2.3" fill={item.report_type === 'LOST' ? '#dc2626' : '#0f766e'} />
+              <Link key={item.id} to={`/items/${item.id}`}>
+                <circle cx={x} cy={y} r="2.6" fill={item.report_type === 'LOST' ? '#dc2626' : '#0f766e'} className="cursor-pointer hover:opacity-80" />
                 <title>{`${item.report_type}: ${item.title} (${item.city})`}</title>
-              </g>
+              </Link>
             )
           })}
         </svg>
@@ -124,7 +128,10 @@ export default function Search() {
   }
 
   async function saveCurrentSearch() {
-    if (!saveName.trim()) return
+    if (!saveName.trim()) {
+      setSaveMsg('Enter a name for this saved search.')
+      return
+    }
     setSaveMsg('')
     try {
       await discoveryApi.saveSearch(saveName.trim(), Object.fromEntries(params.entries()))

@@ -176,10 +176,10 @@ function NotificationPrefsSection() {
           />
           Email me when I receive new messages
         </label>
-        <p className="text-xs text-slate-500">Security-critical and claim-decision emails remain enabled.</p>
+        <p className="text-xs text-slate-500 dark:text-[#94A3B8]">Security-critical and claim-decision emails remain enabled.</p>
+        {saved && <Alert kind="success">Notification preferences saved.</Alert>}
         <div className="flex items-center gap-3">
           <Button type="button" variant="secondary" onClick={save}>Save preferences</Button>
-          {saved && <span className="text-xs text-emerald-700">Saved.</span>}
         </div>
       </div>
     </Section>

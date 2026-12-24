@@ -125,10 +125,11 @@ def create_claim(item_id: uuid.UUID, body: ClaimCreate, background: BackgroundTa
     _event(db, claim, user, "submitted")
     if item.status == "open":
         item_status.change_status(db, item, "claim_pending", actor=user, trigger="claim_submitted")
-    db.commit()
     finder = db.get(User, item.created_by_user_id)
     notify(background, finder, "New claim on your found item",
-           f'Someone submitted a claim for "{item.title}". Review their answers and decide.', f"/claims/{claim.id}")
+           f'Someone submitted a claim for "{item.title}". Review their answers and decide.', f"/claims/{claim.id}",
+           db=db, notif_type="claim")
+    db.commit()
     return _fresh(db, claim.id, user)
 
 
@@ -187,10 +188,12 @@ def decide_claim(claim_id: uuid.UUID, body: ClaimDecision, background: Backgroun
             other.status, other.decision_reason = "rejected", "Another claim was approved for this item."
             _event(db, other, None, "rejected", other.decision_reason)
             notify(background, db.get(User, other.claimant_user_id), "Your claim was not approved",
-                   f'Another claim was approved for "{item.title}".', f"/claims/{other.id}")
+                   f'Another claim was approved for "{item.title}".', f"/claims/{other.id}",
+                   db=db, notif_type="claim")
         audit.log(db, user, "claim.approved", "claim", claim.id, body.note)
         notify(background, claimant, "Your claim was approved",
-               f'Your claim for "{item.title}" was approved. Arrange a safe handover in the claim page.', f"/claims/{claim.id}")
+               f'Your claim for "{item.title}" was approved. Arrange a safe handover in the claim page.', f"/claims/{claim.id}",
+               db=db, notif_type="claim")
 
     elif body.decision == "reject":
         if not body.note:
@@ -204,7 +207,8 @@ def decide_claim(claim_id: uuid.UUID, body: ClaimDecision, background: Backgroun
         audit.log(db, user, "claim.rejected", "claim", claim.id, body.note)
         _refresh_item_state(db, item, user)
         notify(background, claimant, "Your claim was not approved",
-               f'Your claim for "{item.title}" was not approved. Reason: {body.note}', f"/claims/{claim.id}")
+               f'Your claim for "{item.title}" was not approved. Reason: {body.note}', f"/claims/{claim.id}",
+               db=db, notif_type="claim")
 
     else:  # request_info
         if not body.note:
@@ -214,7 +218,8 @@ def decide_claim(claim_id: uuid.UUID, body: ClaimDecision, background: Backgroun
         claim.status, claim.reviewer_user_id = "info_requested", user.id
         _event(db, claim, user, "info_requested", body.note)
         notify(background, claimant, "More information needed for your claim",
-               f'The finder of "{item.title}" asks: {body.note}', f"/claims/{claim.id}")
+               f'The finder of "{item.title}" asks: {body.note}', f"/claims/{claim.id}",
+               db=db, notif_type="claim")
 
     db.commit()
     return _fresh(db, claim.id, user)
@@ -228,9 +233,10 @@ def respond_to_info_request(claim_id: uuid.UUID, body: ClaimRespond, background:
         raise HTTPException(status_code=409, detail="invalid_claim_state")
     claim.status = "pending"
     _event(db, claim, user, "info_provided", body.message)
-    db.commit()
     notify(background, db.get(User, item.created_by_user_id), "A claimant sent more information",
-           f'The claimant for "{item.title}" answered your question.', f"/claims/{claim.id}")
+           f'The claimant for "{item.title}" answered your question.', f"/claims/{claim.id}",
+           db=db, notif_type="claim")
+    db.commit()
     return _fresh(db, claim.id, user)
 
 
@@ -247,9 +253,10 @@ def withdraw_claim(claim_id: uuid.UUID, background: BackgroundTasks,
     claim.status = "withdrawn"
     _event(db, claim, user, "withdrawn")
     _refresh_item_state(db, item, user)
-    db.commit()
     notify(background, db.get(User, item.created_by_user_id), "A claim was withdrawn",
-           f'A claim on "{item.title}" was withdrawn.', f"/items/{item.id}")
+           f'A claim on "{item.title}" was withdrawn.', f"/items/{item.id}",
+           db=db, notif_type="claim")
+    db.commit()
     return _fresh(db, claim.id, user)
 
 
@@ -274,10 +281,11 @@ def confirm_handover(claim_id: uuid.UUID, background: BackgroundTasks,
     _event(db, claim, user, "handover_completed")
     item_status.change_status(db, item, "returned", actor=user, trigger="handover_confirmed")
     audit.log(db, user, "handover.completed", "claim", claim.id)
-    db.commit()
     other_id = claim.claimant_user_id if role == "finder" else item.created_by_user_id
     notify(background, db.get(User, other_id), "Handover confirmed",
-           f'The handover of "{item.title}" was confirmed. The report is now resolved.', f"/claims/{claim.id}")
+           f'The handover of "{item.title}" was confirmed. The report is now resolved.', f"/claims/{claim.id}",
+           db=db, notif_type="claim")
+    db.commit()
     return _fresh(db, claim.id, user)
 
 

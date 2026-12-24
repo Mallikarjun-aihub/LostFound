@@ -69,6 +69,7 @@ const MESSAGES: Record<string, string> = {
   otp_invalid: 'That one-time passcode is incorrect.',
   otp_expired: 'That one-time passcode has expired. Generate a new one.',
   slug_taken: 'That organization URL slug is already in use.',
+  user_not_found: 'No account was found with that email address.',
   google_oauth_not_configured: 'Google sign-in is not configured on this server.',
 }
 
@@ -386,6 +387,7 @@ export const orgsApi = {
   get: (id: string) => apiFetch<Organization & { members: { user_id: string; display_name: string; email: string; role: string }[]; items: ItemSummary[] }>(`/organizations/${id}`),
   addMember: (id: string, email: string, role: string) => post<{ user_id: string }>(`/organizations/${id}/members`, { email, role }),
   removeMember: (id: string, userId: string) => apiFetch<void>(`/organizations/${id}/members/${userId}`, { method: 'DELETE' }),
+  deleteOrg: (id: string) => apiFetch<void>(`/organizations/${id}`, { method: 'DELETE' }),
   exportUrl: (id: string) => `${API}/organizations/${id}/export`,
 }
 

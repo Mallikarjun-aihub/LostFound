@@ -39,8 +39,8 @@ export default function ItemDetail() {
             <StatusBadge status={item.status} />
           </div>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">{item.title}</h1>
-          <p className="mt-1 text-slate-600">
-            {item.report_type === 'LOST' ? 'Lost' : 'Found'} {formatDateTime(item.event_at, tz)} · {item.city}, {countryName(item.country_code)}
+          <p className="mt-1 text-slate-600 dark:text-[#94A3B8]">
+            {item.report_type === 'LOST' ? 'Lost' : 'Found'} {formatDateTime(item.event_at, tz)} · {[item.city, countryName(item.country_code)].filter(Boolean).join(', ')}
           </p>
         </header>
 

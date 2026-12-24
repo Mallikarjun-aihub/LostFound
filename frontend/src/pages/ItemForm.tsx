@@ -64,6 +64,7 @@ function FormBody({ type, item }: { type: 'LOST' | 'FOUND'; item?: Item }) {
   const [error, setError] = useState('')
   const [lat, setLat] = useState<number | null>(item?.latitude ?? null)
   const [lng, setLng] = useState<number | null>(item?.longitude ?? null)
+  const [locMsg, setLocMsg] = useState('')
   const [orgId, setOrgId] = useState(item?.organization_id ?? '')
   const [rewardNote, setRewardNote] = useState(item?.reward_note ?? '')
   const [aiTips, setAiTips] = useState<string[]>([])
@@ -259,30 +260,39 @@ function FormBody({ type, item }: { type: 'LOST' | 'FOUND'; item?: Item }) {
               type="button"
               variant="secondary"
               onClick={() => {
-                navigator.geolocation?.getCurrentPosition(async (pos) => {
-                  const la = Number(pos.coords.latitude.toFixed(2))
-                  const lo = Number(pos.coords.longitude.toFixed(2))
-                  setLat(la)
-                  setLng(lo)
-                  try {
-                    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${la}&lon=${lo}`)
-                    if (r.ok) {
-                      const d = await r.json() as { address?: { city?: string; town?: string; village?: string; country_code?: string } }
-                      const c = d.address?.city || d.address?.town || d.address?.village
-                      if (c && !getValues('city')) setValue('city', c)
-                      if (d.address?.country_code && !getValues('country_code')) {
-                        setValue('country_code', d.address.country_code.toUpperCase())
+                setLocMsg('')
+                if (!navigator.geolocation) {
+                  setLocMsg('Browser location is not supported; enter your city manually.')
+                  return
+                }
+                navigator.geolocation.getCurrentPosition(
+                  async (pos) => {
+                    const la = Number(pos.coords.latitude.toFixed(2))
+                    const lo = Number(pos.coords.longitude.toFixed(2))
+                    setLat(la)
+                    setLng(lo)
+                    try {
+                      const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${la}&lon=${lo}`)
+                      if (r.ok) {
+                        const d = await r.json() as { address?: { city?: string; town?: string; village?: string; country_code?: string } }
+                        const c = d.address?.city || d.address?.town || d.address?.village
+                        if (c && !getValues('city')) setValue('city', c)
+                        if (d.address?.country_code && !getValues('country_code')) {
+                          setValue('country_code', d.address.country_code.toUpperCase())
+                        }
                       }
-                    }
-                  } catch { /* optional reverse geocode */ }
-                })
+                    } catch { /* optional reverse geocode */ }
+                  },
+                  () => setLocMsg('Location access was denied or unavailable. Enter your city manually.'),
+                )
               }}
             >
               Use approximate map location
             </Button>
             {lat != null && lng != null && (
-              <span className="text-slate-600">Approximate coordinates set ({lat}, {lng})</span>
+              <span className="text-slate-600 dark:text-[#94A3B8]">Approximate coordinates set ({lat}, {lng})</span>
             )}
+            {locMsg && <span className="text-amber-700 dark:text-amber-300">{locMsg}</span>}
           </div>
           {(orgs.data?.length ?? 0) > 0 && (
             <SelectField label="Organization workspace (optional)" value={orgId} onChange={(e) => setOrgId(e.target.value)}>

@@ -10,7 +10,9 @@ import { ClaimStatus } from './MyLists'
 
 const EVENT_LABELS: Record<string, string> = {
   submitted: 'Claim submitted', info_requested: 'More information requested', info_provided: 'Information provided',
-  approved: 'Claim approved', rejected: 'Claim not approved', withdrawn: 'Claim withdrawn', handover_completed: 'Handover confirmed',
+  approved: 'Claim approved', rejected: 'Claim not approved', withdrawn: 'Claim withdrawn',
+  handover_completed: 'Handover confirmed', handover_otp_generated: 'Handover passcode generated',
+  handover_otp_verified: 'Handover passcode verified',
 }
 
 export default function ClaimDetail() {

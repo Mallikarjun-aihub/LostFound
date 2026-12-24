@@ -23,7 +23,7 @@ class OrgCreateIn(BaseModel):
     name: str = Field(min_length=2, max_length=120)
     slug: str = Field(min_length=2, max_length=80, pattern=r"^[a-z0-9-]+$")
     type: Literal["campus", "office", "venue", "transport", "other"] = "other"
-    country_code: str = Field(pattern=r"^[A-Za-z]{2}$")
+    country_code: str = Field(default="XX", pattern=r"^[A-Za-z]{2}$")
     city: str = Field(min_length=1, max_length=100)
 
 
@@ -140,6 +140,16 @@ def remove_member(org_id: uuid.UUID, member_user_id: uuid.UUID, user: User = Dep
     if mem:
         db.delete(mem)
         db.commit()
+    return Response(status_code=204)
+
+
+@router.delete("/{org_id}", status_code=204)
+def delete_organization(org_id: uuid.UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    org, actor_mem = _require_org_staff(db, org_id, user)
+    if actor_mem.role != "admin":
+        raise HTTPException(status_code=403, detail="forbidden")
+    org.is_active = False
+    db.commit()
     return Response(status_code=204)
 
 

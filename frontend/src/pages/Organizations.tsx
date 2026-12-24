@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { errorMessage, orgsApi, type ItemSummary, type Organization } from '../api'
 import { useAuth } from '../auth/AuthContext'
-import { ItemCard, SelectField } from '../components/shared'
+import { ConfirmButton, ItemCard, SelectField } from '../components/shared'
 import { Alert, Button, TextField } from '../components/ui'
 import { COUNTRIES } from '../countries'
 
@@ -17,7 +17,7 @@ export default function Organizations() {
   const [name, setName] = useState('')
   const [slug, setSlug] = useState('')
   const [type, setType] = useState('campus')
-  const [country, setCountry] = useState('US')
+  const [country, setCountry] = useState('')
   const [city, setCity] = useState('')
   const [memberEmail, setMemberEmail] = useState('')
   const [memberRole, setMemberRole] = useState('staff')
@@ -56,8 +56,8 @@ export default function Organizations() {
     setErr('')
     setMsg('')
     try {
-      const org = await orgsApi.create({ name, slug, type, country_code: country, city })
-      setName(''); setSlug(''); setCity('')
+      const org = await orgsApi.create({ name, slug, type, country_code: country || 'XX', city })
+      setName(''); setSlug(''); setCity(''); setCountry('')
       setMsg(`Created workspace "${org.name}".`)
       await load()
       await openOrg(org.id)
@@ -70,9 +70,11 @@ export default function Organizations() {
     e.preventDefault()
     if (!selected) return
     setErr('')
+    setMsg('')
     try {
       await orgsApi.addMember(selected.id, memberEmail, memberRole)
       setMemberEmail('')
+      setMsg('Member added to workspace.')
       await openOrg(selected.id)
     } catch (e) {
       setErr(errorMessage(e))
@@ -101,7 +103,9 @@ export default function Organizations() {
                 <li key={o.id} className="flex items-center justify-between py-2">
                   <div>
                     <p className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">{o.name}</p>
-                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">{o.type} · {o.city}, {o.country_code} · Role: {o.my_role}</p>
+                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                      {o.type} · {o.city}{o.country_code && o.country_code !== 'XX' ? `, ${o.country_code}` : ''} · Role: {o.my_role}
+                    </p>
                   </div>
                   <Button variant="secondary" onClick={() => openOrg(o.id)}>Open</Button>
                 </li>
@@ -136,7 +140,8 @@ export default function Organizations() {
               <option value="other">Other</option>
             </SelectField>
             <div className="grid gap-3 sm:grid-cols-2">
-              <SelectField label="Country" value={country} onChange={(e) => setCountry(e.target.value)}>
+              <SelectField label="Country (optional)" value={country} onChange={(e) => setCountry(e.target.value)}>
+                <option value="">Any / not specified</option>
                 {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
               </SelectField>
               <TextField label="City" value={city} onChange={(e) => setCity(e.target.value)} required />
@@ -151,16 +156,33 @@ export default function Organizations() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">{selected.name}</h2>
-              <p className="text-sm text-[#64748B] dark:text-[#94A3B8]">{selected.type} · {selected.city}, {selected.country_code}</p>
+              <p className="text-sm text-[#64748B] dark:text-[#94A3B8]">
+                {selected.type} · {selected.city}{selected.country_code && selected.country_code !== 'XX' ? `, ${selected.country_code}` : ''}
+              </p>
             </div>
-            {(selected.my_role === 'admin' || selected.my_role === 'staff') && (
-              <a
-                href={orgsApi.exportUrl(selected.id)}
-                className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800"
-              >
-                Export CSV report
-              </a>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {(selected.my_role === 'admin' || selected.my_role === 'staff') && (
+                <a
+                  href={orgsApi.exportUrl(selected.id)}
+                  className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800"
+                >
+                  Export CSV report
+                </a>
+              )}
+              {selected.my_role === 'admin' && (
+                <ConfirmButton
+                  label="Delete workspace"
+                  confirmLabel="Yes, delete workspace"
+                  message="Delete this organization workspace? Reports will remain visible as personal reports."
+                  onConfirm={async () => {
+                    await orgsApi.deleteOrg(selected.id)
+                    setSelected(null)
+                    setMsg('Workspace deleted.')
+                    await load()
+                  }}
+                />
+              )}
+            </div>
           </div>
 
           {selected.my_role === 'admin' && (

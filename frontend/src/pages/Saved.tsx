@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { discoveryApi, errorMessage, type ItemSummary, type SavedSearch } from '../api'
+import { discoveryApi, errorMessage, reports, type Category, type ItemSummary, type SavedSearch } from '../api'
 import { useAuth } from '../auth/AuthContext'
 import { ItemCard } from '../components/shared'
 import { Alert, Button } from '../components/ui'
@@ -10,12 +10,13 @@ export default function Saved() {
   const tz = user?.preferred_timezone ?? 'UTC'
   const [items, setItems] = useState<ItemSummary[] | null>(null)
   const [searches, setSearches] = useState<SavedSearch[] | null>(null)
+  const [categories, setCategories] = useState<Category[]>([])
   const [err, setErr] = useState('')
 
   useEffect(() => {
     let active = true
-    Promise.all([discoveryApi.savedItems(), discoveryApi.savedSearches()]).then(([si, ss]) => {
-      if (active) { setItems(si); setSearches(ss) }
+    Promise.all([discoveryApi.savedItems(), discoveryApi.savedSearches(), reports.categories()]).then(([si, ss, cats]) => {
+      if (active) { setItems(si); setSearches(ss); setCategories(cats) }
     }).catch((e) => active && setErr(errorMessage(e)))
     return () => { active = false }
   }, [])
@@ -33,6 +34,29 @@ export default function Saved() {
   function searchUrl(params: Record<string, string>) {
     const u = new URLSearchParams(params)
     return `/search?${u.toString()}`
+  }
+
+  function formatSearchSummary(params: Record<string, string>) {
+    const labels: Record<string, string> = {
+      q: 'Keywords',
+      type: 'Type',
+      category_id: 'Category',
+      country_code: 'Country',
+      city: 'City',
+      from: 'From',
+      to: 'To',
+      include_returned: 'Include returned',
+    }
+    const parts = Object.entries(params)
+      .filter(([, v]) => v)
+      .map(([k, v]) => {
+        if (k === 'category_id') {
+          const cat = categories.find((c) => String(c.id) === String(v))
+          return `Category: ${cat?.name ?? v}`
+        }
+        return `${labels[k] ?? k}: ${v}`
+      })
+    return parts.join(' · ') || 'All listings'
   }
 
   return (
@@ -56,8 +80,8 @@ export default function Saved() {
                   <Link to={searchUrl(s.search_parameters)} className="font-semibold text-brand-700 hover:underline">
                     {s.name}
                   </Link>
-                  <p className="text-xs text-slate-500">
-                    {Object.entries(s.search_parameters).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(' · ') || 'All listings'}
+                  <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                    {formatSearchSummary(s.search_parameters)}
                   </p>
                 </div>
                 <Button variant="secondary" onClick={() => removeSearch(s.id)}>Remove</Button>

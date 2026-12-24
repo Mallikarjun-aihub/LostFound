@@ -168,12 +168,21 @@ class MatchFeedbackIn(BaseModel):
 
 
 @router.get("/items/{item_id}/potential-matches")
-def potential_matches(item_id: uuid.UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def potential_matches(
+    item_id: uuid.UUID,
+    refresh: bool = False,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     item = load_item(db, item_id, user)
     if item.created_by_user_id != user.id:
         raise HTTPException(status_code=404, detail="not_found")
-    matches = ai.compute_matches_for_item(db, item, limit=10)
-    db.commit()
+    matches = db.scalars(
+        select(Match).where(Match.source_item_id == item.id).order_by(Match.score.desc()).limit(10)
+    ).all()
+    if refresh or not matches:
+        matches = ai.compute_matches_for_item(db, item, limit=10)
+        db.commit()
     out = []
     for m in matches:
         if m.status != "suggested":

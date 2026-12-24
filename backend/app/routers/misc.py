@@ -1,7 +1,7 @@
 """Reference data, public statistics, abuse reports and appeals."""
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -17,13 +17,15 @@ router = APIRouter(tags=["misc"])
 
 
 @router.get("/categories", response_model=list[CategoryOut])
-def list_categories(db: Session = Depends(get_db)):
+def list_categories(response: Response, db: Session = Depends(get_db)):
+    response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=600"
     return db.scalars(select(Category).where(Category.is_active).order_by(Category.sort_order, Category.id)).all()
 
 
 @router.get("/stats/public")
-def public_stats(db: Session = Depends(get_db)):
+def public_stats(response: Response, db: Session = Depends(get_db)):
     """Only aggregate numbers are public (PRD 6.12)."""
+    response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=120"
     def count(report_type, statuses):
         return db.scalar(select(func.count()).select_from(Item).where(
             Item.report_type == report_type, Item.status.in_(statuses))) or 0

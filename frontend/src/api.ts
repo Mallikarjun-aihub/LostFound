@@ -239,8 +239,18 @@ const qs = (params: Record<string, string | undefined>) => {
 const post = <T>(path: string, body?: unknown) => apiFetch<T>(path, { method: 'POST', body: body ?? {} })
 const patch = <T>(path: string, body: unknown) => apiFetch<T>(path, { method: 'PATCH', body })
 
+let cachedCategories: Promise<Category[]> | null = null
+
 export const reports = {
-  categories: () => apiFetch<Category[]>('/categories'),
+  categories: () => {
+    if (!cachedCategories) {
+      cachedCategories = apiFetch<Category[]>('/categories').catch((e) => {
+        cachedCategories = null
+        throw e
+      })
+    }
+    return cachedCategories
+  },
   publicStats: () => apiFetch<{ active_lost: number; active_found: number; returned: number }>('/stats/public'),
   search: (p: SearchParams) => apiFetch<Page<ItemSummary>>(`/items${qs(p)}`),
   mine: (p: { type?: string; page?: string }) => apiFetch<Page<ItemSummary>>(`/items/mine${qs(p)}`),

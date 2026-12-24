@@ -129,7 +129,7 @@ export function TextAreaField({
   const id = useId()
   return (
     <div className={className}>
-      <label htmlFor={id} className="block text-sm font-medium text-slate-800">
+      <label htmlFor={id} className="block text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
         {label}
       </label>
       <textarea
@@ -138,22 +138,26 @@ export function TextAreaField({
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-e` : hint ? `${id}-h` : undefined}
         {...props}
-        className={`mt-1 block w-full rounded-lg border bg-white px-3 py-2.5 text-sm shadow-sm ${error ? 'border-red-500' : 'border-slate-300'}`}
+        className={`mt-1 block w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-[#0F172A] shadow-xs dark:bg-[#080F1C] dark:text-[#F1F5F9] ${error ? 'border-red-500' : 'border-[#E2E8F0] dark:border-[#263449]'}`}
       />
       {error ? (
-        <p id={`${id}-e`} className="mt-1 text-sm text-red-700">{error}</p>
+        <p id={`${id}-e`} className="mt-1 text-sm text-red-700 dark:text-red-400">{error}</p>
       ) : hint ? (
-        <p id={`${id}-h`} className="mt-1 text-sm text-slate-600">{hint}</p>
+        <p id={`${id}-h`} className="mt-1 text-sm text-[#64748B] dark:text-[#94A3B8]">{hint}</p>
       ) : null}
     </div>
   )
 }
 
 export function Panel({ title, children, tone = 'plain' }: { title?: string; children: ReactNode; tone?: 'plain' | 'warn' | 'info' }) {
-  const tones = { plain: 'bg-white ring-slate-200', warn: 'bg-amber-50 ring-amber-200', info: 'bg-brand-50 ring-brand-100' }
+  const tones = {
+    plain: 'bg-white ring-[#E2E8F0] dark:bg-[#111C2E] dark:ring-[#263449]',
+    warn: 'bg-amber-50 ring-amber-200 dark:bg-amber-950/40 dark:ring-amber-800/60',
+    info: 'bg-[#CCFBF1]/50 ring-[#99F6E4] dark:bg-[#123C3B]/60 dark:ring-[#2DD4BF]/30',
+  }
   return (
-    <section className={`rounded-2xl p-5 shadow-sm ring-1 ${tones[tone]}`}>
-      {title && <h2 className="mb-3 text-lg font-semibold">{title}</h2>}
+    <section className={`rounded-2xl p-5 shadow-xs ring-1 ${tones[tone]}`}>
+      {title && <h2 className="mb-3 text-lg font-semibold text-[#0F172A] dark:text-[#F1F5F9]">{title}</h2>}
       {children}
     </section>
   )

@@ -25,6 +25,8 @@ def notify(
 ) -> None:
     if db is not None:
         notify_in_app(db, user, notif_type, subject, body, path)
+    if not settings.email_notifications_enabled:
+        return
     prefs = user.notification_preferences or {}
     if not essential and prefs.get(f"email_{notif_type}") is False:
         return

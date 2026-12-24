@@ -31,6 +31,8 @@ class Settings(BaseSettings):
 
     # Email: "console" prints emails in the terminal (dev). "smtp" sends real mail.
     email_backend: str = "console"
+    # By default only account verification & password reset send emails; set True to also email claims/messages.
+    email_notifications_enabled: bool = False
     email_from: str = "Lost & Found <no-reply@localhost>"
     smtp_host: str = ""
     smtp_port: int = 587

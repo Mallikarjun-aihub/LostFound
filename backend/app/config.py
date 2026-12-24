@@ -31,6 +31,8 @@ class Settings(BaseSettings):
 
     # Email: "console" prints emails in the terminal (dev). "smtp" sends real mail.
     email_backend: str = "console"
+    # Disabled by default for frictionless onboarding; set True to enforce email verification.
+    require_email_verification: bool = False
     # By default only account verification & password reset send emails; set True to also email claims/messages.
     email_notifications_enabled: bool = False
     email_from: str = "Lost & Found <no-reply@localhost>"

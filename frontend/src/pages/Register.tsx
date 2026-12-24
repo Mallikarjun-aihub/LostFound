@@ -34,14 +34,12 @@ export default function Register() {
 
   if (done) {
     return (
-      <Card title="Check your email">
-        <Alert kind="success">We sent a verification link. Open it to finish creating your account.</Alert>
+      <Card title="Account created">
+        <Alert kind="success">Your account is ready. You can sign in and start reporting right away.</Alert>
         <p className="mt-4 text-sm text-slate-600">
-          Then{' '}
           <Link to="/login" className="font-semibold text-brand-700 underline">
-            sign in
+            Sign in now
           </Link>
-          .
         </p>
       </Card>
     )

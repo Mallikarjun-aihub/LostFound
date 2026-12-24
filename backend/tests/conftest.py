@@ -57,6 +57,7 @@ def emails(monkeypatch):
     """Captures emails instead of printing them."""
     from app.config import settings
     monkeypatch.setattr(settings, "email_notifications_enabled", True)
+    monkeypatch.setattr(settings, "require_email_verification", True)
     sent: list[dict] = []
     monkeypatch.setattr(
         email_service, "send_email", lambda to, subject, body: sent.append({"to": to, "subject": subject, "body": body})

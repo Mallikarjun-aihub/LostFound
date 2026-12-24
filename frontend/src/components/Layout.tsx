@@ -1,42 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { api, discoveryApi } from '../api'
+import { discoveryApi } from '../api'
 import { useAuth } from '../auth/AuthContext'
 import { isRtl, t, type MessageKey } from '../i18n'
 import { Button } from './ui'
-
-function VerifyBanner() {
-  const { user } = useAuth()
-  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
-  if (!user || user.email_verified) return null
-
-  async function resend() {
-    setState('sending')
-    try {
-      await api.resendVerification()
-      setState('sent')
-    } catch {
-      setState('error')
-    }
-  }
-
-  return (
-    <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
-        <span>
-          <strong>Verify your email</strong> to publish reports and submit claims. Check your inbox for the link.
-        </span>
-        {state === 'sent' ? (
-          <span>Sent. Check your inbox.</span>
-        ) : (
-          <button onClick={resend} disabled={state === 'sending'} className="font-semibold underline">
-            {state === 'error' ? 'Failed, try again' : 'Resend email'}
-          </button>
-        )}
-      </div>
-    </div>
-  )
-}
 
 export default function Layout() {
   const { user, logout } = useAuth()
@@ -147,7 +114,6 @@ export default function Layout() {
           </nav>
         </div>
       </header>
-      <VerifyBanner />
       <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         <Outlet />
       </main>

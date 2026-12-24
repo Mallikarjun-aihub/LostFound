@@ -99,7 +99,11 @@ def _consume_email_token(db: Session, raw: str, purpose: str) -> AuthToken:
 def register(body: RegisterIn, request: Request, background: BackgroundTasks, db: Session = Depends(get_db)):
     rate_limit.hit(f"register:{rate_limit.client_ip(request)}", 10, 3600)
     email = body.email.lower()
-    generic = MessageOut(message="Check your email to verify your account.")
+    generic = MessageOut(
+        message="Check your email to verify your account."
+        if settings.require_email_verification
+        else "Account created. You can sign in now."
+    )
 
     existing = db.scalar(select(User).where(User.email == email))
     if existing is not None:
@@ -107,16 +111,24 @@ def register(body: RegisterIn, request: Request, background: BackgroundTasks, db
         background.add_task(email_service.send_account_exists_email, existing.email, existing.display_name)
         return generic
 
-    user = User(display_name=body.display_name, email=email, password_hash=hash_password(body.password))
+    user = User(
+        display_name=body.display_name,
+        email=email,
+        password_hash=hash_password(body.password),
+        email_verified_at=None if settings.require_email_verification else now_utc(),
+    )
     db.add(user)
     try:
         db.flush()
     except IntegrityError:  # two signups with the same email at the same moment
         db.rollback()
         return generic
-    raw = _create_email_token(db, user, "verify_email", timedelta(hours=settings.verify_email_hours))
-    db.commit()
-    background.add_task(email_service.send_verification_email, user.email, user.display_name, raw)
+    if settings.require_email_verification:
+        raw = _create_email_token(db, user, "verify_email", timedelta(hours=settings.verify_email_hours))
+        db.commit()
+        background.add_task(email_service.send_verification_email, user.email, user.display_name, raw)
+    else:
+        db.commit()
     return generic
 
 

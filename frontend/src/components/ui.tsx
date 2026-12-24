@@ -9,9 +9,9 @@ export function Button({
   ...props
 }: ComponentProps<'button'> & { variant?: 'primary' | 'secondary' | 'danger'; loading?: boolean }) {
   const styles = {
-    primary: 'bg-brand-700 text-white shadow-sm hover:bg-brand-800 active:scale-[0.99]',
-    secondary: 'bg-white text-slate-800 ring-1 ring-slate-300 shadow-xs hover:bg-slate-50 active:scale-[0.99]',
-    danger: 'bg-red-600 text-white shadow-sm hover:bg-red-700 active:scale-[0.99]',
+    primary: 'bg-[#0F766E] text-white shadow-xs hover:opacity-90 active:scale-[0.99] dark:bg-[#2DD4BF] dark:text-[#080F1C]',
+    secondary: 'bg-white text-[#0F172A] border border-[#E2E8F0] shadow-xs hover:border-[#0F766E] active:scale-[0.99] dark:bg-[#111C2E] dark:text-[#F1F5F9] dark:border-[#263449] dark:hover:border-[#2DD4BF]',
+    danger: 'bg-red-600 text-white shadow-xs hover:bg-red-700 active:scale-[0.99]',
   }[variant]
   return (
     <button
@@ -34,7 +34,7 @@ export function TextField({
   const id = useId()
   return (
     <div className={className}>
-      <label htmlFor={id} className="block text-sm font-medium text-slate-800">
+      <label htmlFor={id} className="block text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
         {label}
       </label>
       <input
@@ -42,8 +42,8 @@ export function TextField({
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
         {...props}
-        className={`mt-1 block w-full rounded-lg border bg-white px-3 py-2.5 text-sm shadow-sm ${
-          error ? 'border-red-500' : 'border-slate-300'
+        className={`mt-1 block w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-[#0F172A] shadow-xs dark:bg-[#080F1C] dark:text-[#F1F5F9] ${
+          error ? 'border-red-500' : 'border-[#E2E8F0] dark:border-[#263449]'
         }`}
       />
       {error ? (
@@ -77,9 +77,9 @@ export function Alert({ kind, children }: { kind: 'error' | 'success' | 'info'; 
 
 export function Card({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
-    <div className="mx-auto w-full max-w-md rounded-2xl bg-white p-6 shadow-md shadow-slate-200/60 ring-1 ring-slate-200/80 sm:p-8">
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
-      {subtitle ? <p className="mt-1.5 text-sm text-slate-600">{subtitle}</p> : null}
+    <div className="mx-auto w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-md shadow-slate-200/50 sm:p-8 dark:border-[#263449] dark:bg-[#111C2E] dark:shadow-none">
+      <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]">{title}</h1>
+      {subtitle ? <p className="mt-1.5 text-sm text-[#64748B] dark:text-[#94A3B8]">{subtitle}</p> : null}
       <div className="mt-6">{children}</div>
     </div>
   )

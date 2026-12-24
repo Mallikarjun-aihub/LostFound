@@ -43,17 +43,17 @@ export function ItemCard({ item, timeZone }: { item: ItemSummary; timeZone: stri
   return (
     <Link
       to={`/items/${item.id}`}
-      className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/90 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:ring-brand-200"
+      className="group flex flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0F766E]/50 hover:shadow-md dark:border-[#263449] dark:bg-[#111C2E] dark:hover:border-[#2DD4BF]/50"
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
+      <div className="relative aspect-[4/3] overflow-hidden bg-[#F8FAFC] dark:bg-[#080F1C]">
         {item.thumb_url ? (
           <img src={mediaUrl(item.thumb_url)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
         ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-slate-100 to-slate-200/70 text-slate-400">
+          <div className="flex h-full flex-col items-center justify-center gap-1.5 text-[#94A3B8]">
             <svg className="size-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 19.5h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
             </svg>
-            <span className="text-xs font-medium text-slate-500">No photo</span>
+            <span className="text-xs font-medium">No photo</span>
           </div>
         )}
       </div>
@@ -62,11 +62,11 @@ export function ItemCard({ item, timeZone }: { item: ItemSummary; timeZone: stri
           <TypeBadge type={item.report_type} />
           {item.status !== 'open' && <StatusBadge status={item.status} />}
         </div>
-        <h3 className="font-semibold leading-snug text-slate-900 group-hover:text-brand-700">{item.title}</h3>
-        <p className="text-sm text-slate-600">
+        <h3 className="font-semibold leading-snug text-[#0F172A] group-hover:text-[#0F766E] dark:text-[#F1F5F9] dark:group-hover:text-[#2DD4BF]">{item.title}</h3>
+        <p className="text-sm text-[#64748B] dark:text-[#94A3B8]">
           {[item.city, countryName(item.country_code)].filter(Boolean).join(', ')}
         </p>
-        <p className="mt-auto pt-1 text-xs text-slate-500">
+        <p className="mt-auto border-t border-[#E2E8F0] pt-2.5 font-mono text-[11px] text-[#64748B] dark:border-[#263449] dark:text-[#94A3B8]">
           {item.report_type === 'LOST' ? 'Lost' : 'Found'} {formatDate(item.event_at, timeZone)} · {item.category_name}
         </p>
       </div>
@@ -102,9 +102,9 @@ export function Spinner() {
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-      <p className="font-semibold">{title}</p>
-      {children && <div className="mt-2 text-sm text-slate-600">{children}</div>}
+    <div className="rounded-xl border border-dashed border-[#E2E8F0] bg-white p-10 text-center dark:border-[#263449] dark:bg-[#111C2E]">
+      <p className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">{title}</p>
+      {children && <div className="mt-2 text-sm text-[#64748B] dark:text-[#94A3B8]">{children}</div>}
     </div>
   )
 }
@@ -113,10 +113,10 @@ export function SelectField({ label, children, className = '', ...props }: Compo
   const id = useId()
   return (
     <div className={className}>
-      <label htmlFor={id} className="block text-sm font-medium text-slate-800">
+      <label htmlFor={id} className="block text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
         {label}
       </label>
-      <select id={id} {...props} className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm">
+      <select id={id} {...props} className="mt-1 block w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2.5 text-sm text-[#0F172A] shadow-xs dark:border-[#263449] dark:bg-[#080F1C] dark:text-[#F1F5F9]">
         {children}
       </select>
     </div>

@@ -21,7 +21,7 @@ services:
           name: lostfound-db
           property: connectionString
       - key: FRONTEND_URL
-        value: https://YOUR-FRONTEND-URL.vercel.app
+        value: https://lost-found-bay-xi.vercel.app
 
 databases:
   - name: lostfound-db

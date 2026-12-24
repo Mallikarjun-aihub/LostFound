@@ -6,14 +6,10 @@ import { z } from 'zod'
 import { api, ApiError } from '../api'
 import { Alert, Button, Card, TextField } from '../components/ui'
 
-// Keep in sync with MIN_AGE in the backend settings (placeholder until the PRD decision).
-const MIN_AGE = 16
-
 const schema = z.object({
   display_name: z.string().trim().min(2, 'Enter at least 2 characters').max(80),
   email: z.email('Enter a valid email address'),
-  password: z.string().min(10, 'Use at least 10 characters').max(128),
-  age_confirmed: z.boolean().refine((v) => v, `You must be at least ${MIN_AGE} to register`),
+  password: z.string().min(6, 'Use at least 6 characters').max(128),
 })
 type Form = z.infer<typeof schema>
 
@@ -61,17 +57,10 @@ export default function Register() {
           label="Password"
           type="password"
           autoComplete="new-password"
-          hint="At least 10 characters."
+          hint="At least 6 characters."
           error={errors.password?.message}
           {...register('password')}
         />
-        <div>
-          <label className="flex items-start gap-2 text-sm text-slate-800">
-            <input type="checkbox" className="mt-0.5 size-4" {...register('age_confirmed')} />
-            <span>I am at least {MIN_AGE} years old.</span>
-          </label>
-          {errors.age_confirmed && <p className="mt-1 text-sm text-red-700">{errors.age_confirmed.message}</p>}
-        </div>
         <Button type="submit" loading={isSubmitting} className="w-full">
           Create account
         </Button>

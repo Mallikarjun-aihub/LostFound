@@ -30,11 +30,12 @@ def test_register_duplicate_email_looks_identical_and_creates_no_second_user(cli
 
 
 def test_register_validation(client, emails):
-    weak = client.post("/auth/register", json={"display_name": "Ann", "email": "a@b.co", "password": "short", "age_confirmed": True})
-    no_age = client.post("/auth/register", json={"display_name": "Ann", "email": "a@b.co", "password": PASSWORD, "age_confirmed": False})
-    bad_email = client.post("/auth/register", json={"display_name": "Ann", "email": "nope", "password": PASSWORD, "age_confirmed": True})
-    assert weak.status_code == no_age.status_code == bad_email.status_code == 422
+    weak = client.post("/auth/register", json={"display_name": "Ann", "email": "a@b.co", "password": "short"})
+    bad_email = client.post("/auth/register", json={"display_name": "Ann", "email": "nope", "password": PASSWORD})
+    assert weak.status_code == bad_email.status_code == 422
     assert emails == []
+    ok = client.post("/auth/register", json={"display_name": "Ann", "email": "a@b.co", "password": "sixchr"})
+    assert ok.status_code == 201
 
 
 def test_login_ok_sets_httponly_cookies_and_me_works(client, emails):

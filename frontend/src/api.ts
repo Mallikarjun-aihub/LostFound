@@ -139,7 +139,7 @@ export async function apiFetch<T>(
 type Message = { message: string }
 
 export const api = {
-  register: (data: { display_name: string; email: string; password: string; age_confirmed: boolean }) =>
+  register: (data: { display_name: string; email: string; password: string }) =>
     apiFetch<Message>('/auth/register', { method: 'POST', body: data }),
   login: (data: { email: string; password: string }) =>
     apiFetch<User>('/auth/login', { method: 'POST', body: data }),

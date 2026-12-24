@@ -7,10 +7,8 @@ from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, field_validator
 
-from app.config import settings
-
 DisplayName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=80)]
-Password = Annotated[str, Field(min_length=10, max_length=128)]
+Password = Annotated[str, Field(min_length=6, max_length=128)]
 
 
 def _check_display_name(value: str) -> str:
@@ -23,18 +21,8 @@ class RegisterIn(BaseModel):
     display_name: DisplayName
     email: EmailStr
     password: Password
-    # We ask the person to confirm their age instead of storing a birth date
-    # (collect only what is needed, PRD 7.7).
-    age_confirmed: bool
 
     _name = field_validator("display_name")(_check_display_name)
-
-    @field_validator("age_confirmed")
-    @classmethod
-    def must_confirm_age(cls, value: bool) -> bool:
-        if not value:
-            raise ValueError(f"You must be at least {settings.min_age} years old to register")
-        return value
 
 
 class LoginIn(BaseModel):

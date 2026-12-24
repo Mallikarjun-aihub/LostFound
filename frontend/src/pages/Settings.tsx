@@ -219,7 +219,7 @@ function BlockedUsersSection() {
 const passwordSchema = z
   .object({
     current: z.string().min(1, 'Enter your current password'),
-    password: z.string().min(10, 'Use at least 10 characters').max(128),
+    password: z.string().min(6, 'Use at least 6 characters').max(128),
     confirm: z.string(),
   })
   .refine((v) => v.password === v.confirm, { path: ['confirm'], message: 'Passwords do not match' })
@@ -251,7 +251,7 @@ function PasswordSection() {
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         {serverError && <Alert kind="error">{serverError}</Alert>}
         <TextField label="Current password" type="password" autoComplete="current-password" error={errors.current?.message} {...register('current')} />
-        <TextField label="New password" type="password" autoComplete="new-password" hint="At least 10 characters. You will be signed out on all devices." error={errors.password?.message} {...register('password')} />
+        <TextField label="New password" type="password" autoComplete="new-password" hint="At least 6 characters. You will be signed out on all devices." error={errors.password?.message} {...register('password')} />
         <TextField label="Repeat new password" type="password" autoComplete="new-password" error={errors.confirm?.message} {...register('confirm')} />
         <Button type="submit" loading={isSubmitting}>
           Change password

@@ -8,7 +8,7 @@ import { Alert, Button, Card, TextField } from '../components/ui'
 
 const schema = z
   .object({
-    password: z.string().min(10, 'Use at least 10 characters').max(128),
+    password: z.string().min(6, 'Use at least 6 characters').max(128),
     confirm: z.string(),
   })
   .refine((v) => v.password === v.confirm, { path: ['confirm'], message: 'Passwords do not match' })

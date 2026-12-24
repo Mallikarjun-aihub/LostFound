@@ -34,7 +34,7 @@ function MapBrowse({ items }: { items: ItemSummary[] }) {
           <span>Approximate locations only (exact addresses are never shown)</span>
           <span>{withCoords.length} mapped</span>
         </div>
-      <div className="relative h-72 w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+      <div className="relative h-72 w-full overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] dark:border-[#263449] dark:bg-[#080F1C]">
         <svg viewBox="0 0 100 60" className="h-full w-full">
           <defs>
             <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
@@ -63,9 +63,9 @@ function MapBrowse({ items }: { items: ItemSummary[] }) {
           <Link
             key={item.id}
             to={`/items/${item.id}`}
-            className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-sm hover:bg-slate-50"
+            className="flex items-center justify-between rounded-lg border border-[#E2E8F0] px-3 py-2 text-sm hover:bg-[#F8FAFC] dark:border-[#263449] dark:hover:bg-[#080F1C]"
           >
-            <span className="truncate font-medium text-slate-900">
+            <span className="truncate font-medium text-[#0F172A] dark:text-[#F1F5F9]">
               <span className={item.report_type === 'LOST' ? 'text-rose-700' : 'text-teal-700'}>
                 [{item.report_type}]
               </span>{' '}

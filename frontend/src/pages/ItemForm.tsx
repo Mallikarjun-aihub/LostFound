@@ -254,7 +254,7 @@ function FormBody({ type, item }: { type: 'LOST' | 'FOUND'; item?: Item }) {
             <TextField label="Area or neighbourhood (optional)" hint="Approximate only. Never your home address." {...register('approximate_location')} />
           </div>
           <TextField label="Venue or landmark (optional)" hint={publicHint} {...register('venue')} />
-          <div className="flex flex-wrap items-center gap-3 rounded-lg bg-slate-50 p-3 text-xs">
+          <div className="flex flex-wrap items-center gap-3 rounded-lg bg-[#F8FAFC] p-3 text-xs dark:bg-[#080F1C]">
             <Button
               type="button"
               variant="secondary"

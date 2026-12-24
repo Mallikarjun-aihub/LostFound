@@ -41,8 +41,8 @@ export default function Notifications() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Notifications</h1>
-          <p className="text-sm text-slate-600">{unreadCount} unread</p>
+          <h1 className="text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">Notifications</h1>
+          <p className="text-sm text-[#64748B] dark:text-[#94A3B8]">{unreadCount} unread</p>
         </div>
         {unreadCount > 0 && (
           <Button variant="secondary" onClick={markAll}>Mark all as read</Button>
@@ -52,21 +52,21 @@ export default function Notifications() {
       {items === null ? (
         <p className="text-sm text-slate-600">Loading…</p>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-          <p className="text-sm text-slate-600">You have no notifications yet.</p>
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs dark:border-[#263449] dark:bg-[#111C2E]">
+          <p className="text-sm text-[#64748B] dark:text-[#94A3B8]">You have no notifications yet.</p>
         </div>
       ) : (
         <div className="space-y-3">
           {items.map((n) => (
-            <div key={n.id} className={`rounded-2xl bg-white p-5 shadow-sm ring-1 ${n.read_at ? 'opacity-80 ring-slate-200' : 'ring-brand-300 bg-brand-50/30'}`}>
+            <div key={n.id} className={`rounded-2xl bg-white p-5 shadow-xs ring-1 dark:bg-[#111C2E] ${n.read_at ? 'opacity-80 ring-[#E2E8F0] dark:ring-[#263449]' : 'ring-[#0F766E]/40 bg-[#CCFBF1]/30 dark:ring-[#2DD4BF]/40 dark:bg-[#123C3B]/40'}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    {!n.read_at && <span className="h-2 w-2 rounded-full bg-brand-700" />}
-                    <h2 className="font-semibold text-slate-900">{n.title}</h2>
+                    {!n.read_at && <span className="h-2 w-2 rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]" />}
+                    <h2 className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">{n.title}</h2>
                   </div>
-                  <p className="text-sm text-slate-700">{n.body}</p>
-                  <p className="text-xs text-slate-500">{formatDateTime(n.created_at)}</p>
+                  <p className="text-sm text-[#64748B] dark:text-[#94A3B8]">{n.body}</p>
+                  <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">{formatDateTime(n.created_at)}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   {n.link && (

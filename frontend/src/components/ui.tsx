@@ -66,10 +66,10 @@ export function Alert({ kind, children }: { kind: 'error' | 'success' | 'info'; 
     success: 'bg-emerald-50 text-emerald-900 ring-emerald-200',
     info: 'bg-brand-50 text-brand-800 ring-brand-100',
   }[kind]
-  const prefix = { error: 'Error: ', success: 'Done: ', info: '' }[kind]
+  const prefix = { error: '', success: 'Done: ', info: '' }[kind]
   return (
     <div role={kind === 'error' ? 'alert' : 'status'} className={`rounded-lg p-3 text-sm ring-1 ${styles}`}>
-      <span className="font-semibold">{prefix}</span>
+      {prefix && <span className="font-semibold">{prefix}</span>}
       {children}
     </div>
   )

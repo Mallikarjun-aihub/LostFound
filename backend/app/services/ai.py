@@ -269,9 +269,9 @@ def help_assistant_answer(query: str) -> dict:
     if any(w in q for w in ("claim", "prove", "ownership", "verify")):
         return {
             "answer": (
-                "To claim a found item, open its listing and click 'Claim this item'. "
-                "Answer the finder's private verification questions with details not shown publicly. "
-                "If approved, you can coordinate a safe handover in a public, staffed place."
+                "To prove an item is yours, share specific details not visible in the public listing—such as "
+                "unique scratches or stickers, serial number endings, lock-screen wallpaper, or exact contents "
+                "inside a bag or wallet. Open the found listing, answer any verification questions, and click 'Contact finder' or 'This is mine' to submit your proof."
             ),
             "suggested_links": [{"label": "How it works", "path": "/how-it-works"}],
         }
@@ -291,14 +291,22 @@ def help_assistant_answer(query: str) -> dict:
             ),
             "suggested_links": [{"label": "Safety & guidelines", "path": "/safety"}],
         }
+    if any(w in q for w in ("lost", "found", "report", "search", "account", "register", "login", "password", "message", "map")):
+        return {
+            "answer": (
+                "You can search active lost and found reports by keyword, category, country, city, date, or on the map. "
+                "If you lost or found something, publish a quick report and use private in-app messaging to arrange a safe return."
+            ),
+            "suggested_links": [
+                {"label": "Browse listings", "path": "/search"},
+                {"label": "Report lost item", "path": "/report/lost"},
+                {"label": "Report found item", "path": "/report/found"},
+            ],
+        }
     return {
         "answer": (
-            "You can search active lost and found reports by keyword, category, country, city, date, or on the map. "
-            "If you lost something, publish a Lost report; if you found something, publish a Found report and keep unique details private."
+            "I can only help with Lost & Found platform questions—such as reporting lost or found items, "
+            "searching listings, proving ownership, or safe handovers."
         ),
-        "suggested_links": [
-            {"label": "Browse listings", "path": "/search"},
-            {"label": "Report lost item", "path": "/report/lost"},
-            {"label": "Report found item", "path": "/report/found"},
-        ],
+        "suggested_links": [{"label": "Browse listings", "path": "/search"}],
     }

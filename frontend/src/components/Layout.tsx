@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { api, discoveryApi } from '../api'
 import { useAuth } from '../auth/AuthContext'
 import { isRtl, t, type MessageKey } from '../i18n'
@@ -41,9 +41,34 @@ function VerifyBanner() {
 export default function Layout() {
   const { user, logout } = useAuth()
   const [menu, setMenu] = useState(false)
+  const location = useLocation()
   const lang = user?.preferred_language ?? 'en'
   const tr = (k: MessageKey) => t(k, lang)
   const [unreadNotifs, setUnreadNotifs] = useState(0)
+
+  useEffect(() => {
+    const titles: Record<string, string> = {
+      '/': 'Lost & Found — Report, Find & Return Belongings',
+      '/search': 'Search Listings · Lost & Found',
+      '/report/lost': 'Report Lost Item · Lost & Found',
+      '/report/found': 'Report Found Item · Lost & Found',
+      '/login': 'Sign In · Lost & Found',
+      '/register': 'Create Account · Lost & Found',
+      '/how-it-works': 'How It Works · Lost & Found',
+      '/safety': 'Safety Guide · Lost & Found',
+      '/about': 'About · Lost & Found',
+      '/faq': 'Help & FAQ · Lost & Found',
+      '/contact': 'Contact · Lost & Found',
+      '/terms': 'Terms of Service · Lost & Found',
+      '/privacy': 'Privacy Notice · Lost & Found',
+      '/messages': 'Messages · Lost & Found',
+      '/saved': 'Saved · Lost & Found',
+      '/notifications': 'Notifications · Lost & Found',
+      '/organizations': 'Organizations · Lost & Found',
+      '/settings': 'Settings · Lost & Found',
+    }
+    document.title = titles[location.pathname] ?? 'Lost & Found'
+  }, [location.pathname])
 
   useEffect(() => {
     document.documentElement.dir = isRtl(lang) ? 'rtl' : 'ltr'
@@ -64,6 +89,12 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-brand-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        Skip to content
+      </a>
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <Link to="/" className="text-lg font-bold tracking-tight text-brand-700">
@@ -117,7 +148,7 @@ export default function Layout() {
         </div>
       </header>
       <VerifyBanner />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         <Outlet />
       </main>
       <footer className="border-t border-slate-200 bg-white">

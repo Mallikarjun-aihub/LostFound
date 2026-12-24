@@ -106,16 +106,20 @@ export function About() {
 export function Faq() {
   const [question, setQuestion] = useState('')
   const [reply, setReply] = useState<{ answer: string; suggested_links: { label: string; path: string }[] } | null>(null)
+  const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
 
   async function askAssistant(e: React.FormEvent) {
     e.preventDefault()
     if (!question.trim()) return
     setErr('')
+    setBusy(true)
     try {
       setReply(await aiApi.help(question))
     } catch (ex) {
       setErr(errorMessage(ex))
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -131,21 +135,23 @@ export function Faq() {
               placeholder="e.g. How do I prove an item is mine?"
             />
           </div>
-          <Button type="submit" className="self-end">Ask</Button>
+          <Button type="submit" loading={busy} className="self-end">Ask</Button>
         </form>
-        {err && <Alert kind="error">{err}</Alert>}
-        {reply && (
-          <div className="mt-3 space-y-2 rounded-lg bg-white p-3 text-sm ring-1 ring-slate-200">
-            <p>{reply.answer}</p>
-            {reply.suggested_links.length > 0 && (
-              <div className="flex flex-wrap gap-3">
-                {reply.suggested_links.map((l) => (
-                  <Link key={l.path} to={l.path} className="font-semibold text-brand-700 underline">{l.label}</Link>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+        <div aria-live="polite">
+          {err && <div className="mt-3"><Alert kind="error">{err}</Alert></div>}
+          {reply && (
+            <div className="mt-3 space-y-2 rounded-lg bg-white p-3 text-sm ring-1 ring-slate-200">
+              <p>{reply.answer}</p>
+              {reply.suggested_links.length > 0 && (
+                <div className="flex flex-wrap gap-3">
+                  {reply.suggested_links.map((l) => (
+                    <Link key={l.path} to={l.path} className="font-semibold text-brand-700 underline">{l.label}</Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </Panel>
 
       <h2>Frequently asked questions</h2>
@@ -166,7 +172,10 @@ export function Contact() {
         listing, claim, or message so our moderation team has full context.
       </p>
       <p>
-        For law-enforcement or organization workspace inquiries, contact your regional administrator or pilot coordinator.
+        For law-enforcement, privacy, or organization workspace inquiries, email{' '}
+        <a href="mailto:support@lostfound.example" className="font-semibold text-brand-700 underline">
+          support@lostfound.example
+        </a>.
       </p>
     </Doc>
   )

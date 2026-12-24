@@ -17,6 +17,7 @@ export default function Login() {
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const notice = (location.state as { notice?: string } | null)?.notice
   const [serverError, setServerError] = useState('')
   const {
     register,
@@ -38,6 +39,7 @@ export default function Login() {
   return (
     <Card title="Sign in">
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+        {notice && <Alert kind="info">{notice}</Alert>}
         {serverError && <Alert kind="error">{serverError}</Alert>}
         <TextField label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
         <TextField

@@ -241,13 +241,13 @@ export default function Search() {
           </div>
         </div>
         {results.error && <Alert kind="error">{results.error}</Alert>}
-        {results.loading ? <Spinner /> : results.data && results.data.items.length === 0 ? (
+        {results.loading ? <Spinner /> : viewMode === 'map' ? (
+          <MapBrowse items={results.data?.items ?? []} />
+        ) : results.data && results.data.items.length === 0 ? (
           <EmptyState title="No reports match your search">
             Try fewer keywords, remove a filter, or widen the dates. You can also{' '}
             <a href="/report/lost" className="font-semibold text-brand-700 underline">report your lost item</a> so finders can reach you.
           </EmptyState>
-        ) : viewMode === 'map' ? (
-          <MapBrowse items={results.data?.items ?? []} />
         ) : (
           <>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

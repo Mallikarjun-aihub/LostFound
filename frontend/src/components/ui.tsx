@@ -9,9 +9,9 @@ export function Button({
   ...props
 }: ComponentProps<'button'> & { variant?: 'primary' | 'secondary' | 'danger'; loading?: boolean }) {
   const styles = {
-    primary: 'bg-brand-700 text-white hover:bg-brand-800',
-    secondary: 'bg-white text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50',
-    danger: 'bg-red-600 text-white hover:bg-red-700',
+    primary: 'bg-brand-700 text-white shadow-sm hover:bg-brand-800 active:scale-[0.99]',
+    secondary: 'bg-white text-slate-800 ring-1 ring-slate-300 shadow-xs hover:bg-slate-50 active:scale-[0.99]',
+    danger: 'bg-red-600 text-white shadow-sm hover:bg-red-700 active:scale-[0.99]',
   }[variant]
   return (
     <button
@@ -77,9 +77,9 @@ export function Alert({ kind, children }: { kind: 'error' | 'success' | 'info'; 
 
 export function Card({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
-    <div className="mx-auto w-full max-w-md rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
-      <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-      {subtitle ? <p className="mt-1 text-sm text-slate-600">{subtitle}</p> : null}
+    <div className="mx-auto w-full max-w-md rounded-2xl bg-white p-6 shadow-md shadow-slate-200/60 ring-1 ring-slate-200/80 sm:p-8">
+      <h1 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
+      {subtitle ? <p className="mt-1.5 text-sm text-slate-600">{subtitle}</p> : null}
       <div className="mt-6">{children}</div>
     </div>
   )

@@ -43,13 +43,18 @@ export function ItemCard({ item, timeZone }: { item: ItemSummary; timeZone: stri
   return (
     <Link
       to={`/items/${item.id}`}
-      className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 transition hover:shadow-md"
+      className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/90 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:ring-brand-200"
     >
-      <div className="aspect-[4/3] bg-slate-100">
+      <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
         {item.thumb_url ? (
-          <img src={mediaUrl(item.thumb_url)} alt="" loading="lazy" className="h-full w-full object-cover" />
+          <img src={mediaUrl(item.thumb_url)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
         ) : (
-          <div className="grid h-full place-items-center text-sm text-slate-500">No photo</div>
+          <div className="flex h-full flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-slate-100 to-slate-200/70 text-slate-400">
+            <svg className="size-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 19.5h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
+            </svg>
+            <span className="text-xs font-medium text-slate-500">No photo</span>
+          </div>
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
@@ -57,11 +62,11 @@ export function ItemCard({ item, timeZone }: { item: ItemSummary; timeZone: stri
           <TypeBadge type={item.report_type} />
           {item.status !== 'open' && <StatusBadge status={item.status} />}
         </div>
-        <h3 className="font-semibold leading-snug group-hover:text-brand-700">{item.title}</h3>
+        <h3 className="font-semibold leading-snug text-slate-900 group-hover:text-brand-700">{item.title}</h3>
         <p className="text-sm text-slate-600">
           {item.city}, {countryName(item.country_code)}
         </p>
-        <p className="mt-auto text-xs text-slate-500">
+        <p className="mt-auto pt-1 text-xs text-slate-500">
           {item.report_type === 'LOST' ? 'Lost' : 'Found'} {formatDate(item.event_at, timeZone)} · {item.category_name}
         </p>
       </div>

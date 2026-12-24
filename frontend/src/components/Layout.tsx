@@ -51,7 +51,9 @@ export default function Layout() {
     return () => { active = false; clearInterval(id) }
   }, [user])
   const link = ({ isActive }: { isActive: boolean }) =>
-    `block rounded-md px-3 py-2 text-sm font-medium ${isActive ? 'text-brand-700' : 'text-slate-700 hover:text-slate-900'}`
+    `block whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+      isActive ? 'bg-brand-50 text-brand-800' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+    }`
   const staff = user && (user.role === 'moderator' || user.role === 'admin')
 
   return (
@@ -62,10 +64,15 @@ export default function Layout() {
       >
         Skip to content
       </a>
-      <header className="border-b border-slate-200 bg-white">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-          <Link to="/" className="text-lg font-bold tracking-tight text-brand-700">
-            Lost &amp; Found
+          <Link to="/" className="flex shrink-0 items-center gap-2 text-lg font-bold tracking-tight text-brand-700">
+            <span className="grid size-8 place-items-center rounded-lg bg-brand-700 text-white shadow-xs">
+              <svg className="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+            </span>
+            <span>Lost &amp; Found</span>
           </Link>
           <button
             className="rounded-md px-3 py-2 text-sm font-medium ring-1 ring-slate-300 md:hidden"
@@ -106,7 +113,7 @@ export default function Layout() {
             ) : user === null ? (
               <>
                 <NavLink to="/login" className={link}>{tr('nav.signIn')}</NavLink>
-                <Link to="/register" className="rounded-lg bg-brand-700 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-brand-800">
+                <Link to="/register" className="whitespace-nowrap rounded-lg bg-brand-700 px-4 py-2 text-center text-sm font-semibold text-white shadow-xs transition hover:bg-brand-800">
                   {tr('nav.createAccount')}
                 </Link>
               </>
@@ -117,10 +124,13 @@ export default function Layout() {
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 focus:outline-none">
         <Outlet />
       </main>
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-sm text-slate-600">
-          <span>© Lost &amp; Found (working title)</span>
-          <nav aria-label="Footer" className="flex flex-wrap gap-4">
+      <footer className="border-t border-slate-200/80 bg-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-sm text-slate-600">
+          <div className="flex items-center gap-2 font-medium text-slate-700">
+            <span className="size-2 rounded-full bg-brand-600" />
+            <span>Lost &amp; Found · Privacy-first global recovery</span>
+          </div>
+          <nav aria-label="Footer" className="flex flex-wrap gap-5">
             <Link to="/how-it-works" className="hover:underline">{tr('footer.howItWorks')}</Link>
             <Link to="/safety" className="hover:underline">{tr('footer.safety')}</Link>
             <Link to="/about" className="hover:underline">{tr('footer.about')}</Link>

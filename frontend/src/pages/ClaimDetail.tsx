@@ -103,10 +103,10 @@ export default function ClaimDetail() {
             <li>Never share passwords, PINs, bank codes or card details.</li>
           </ul>
           {claim.conversation_id && <Thread conversationId={claim.conversation_id} />}
-          <div className="mt-4 rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-3 dark:border-[#263449] dark:bg-[#080F1C]">
+          <div className="mt-4 rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">Handover one-time passcode (optional)</h3>
+                <h3 className="text-sm font-semibold text-[#0F172A]">Handover one-time passcode (optional)</h3>
                 <p className="text-xs text-slate-600">
                   {claim.handover?.otp_verified_at
                     ? 'Passcode verified in person.'
@@ -232,10 +232,10 @@ function Thread({ conversationId, readOnly = false }: { conversationId: string; 
 
   return (
     <div>
-      <div className="max-h-72 space-y-2 overflow-y-auto rounded-lg bg-white p-3 ring-1 ring-[#E2E8F0] dark:bg-[#080F1C] dark:ring-[#263449]" aria-live="polite" aria-label="Messages">
-        {!data || data.length === 0 ? <p className="text-sm text-[#64748B] dark:text-[#94A3B8]">No messages yet. Say hello and suggest a public place.</p> : data.map((m) => (
+      <div className="max-h-72 space-y-2 overflow-y-auto rounded-lg bg-white p-3 ring-1 ring-[#E2E8F0]" aria-live="polite" aria-label="Messages">
+        {!data || data.length === 0 ? <p className="text-sm text-[#64748B]">No messages yet. Say hello and suggest a public place.</p> : data.map((m) => (
           <div key={m.id} className={`flex ${m.mine ? 'justify-end' : 'justify-start'}`}>
-            <p className={`max-w-[80%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm ${m.mine ? 'bg-[#0F766E] text-white dark:bg-[#2DD4BF] dark:text-[#080F1C]' : 'bg-[#F8FAFC] text-[#0F172A] dark:bg-[#111C2E] dark:text-[#F1F5F9]'}`}>
+            <p className={`max-w-[80%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm ${m.mine ? 'bg-[#0F766E] text-white' : 'bg-[#F8FAFC] text-[#0F172A]'}`}>
               <span className="sr-only">{m.mine ? 'You' : m.sender_role}: </span>{m.body}
             </p>
           </div>

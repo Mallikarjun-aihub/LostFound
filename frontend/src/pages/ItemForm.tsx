@@ -255,7 +255,7 @@ function FormBody({ type, item }: { type: 'LOST' | 'FOUND'; item?: Item }) {
             <TextField label="Area or neighbourhood (optional)" hint="Approximate only. Never your home address." {...register('approximate_location')} />
           </div>
           <TextField label="Venue or landmark (optional)" hint={publicHint} {...register('venue')} />
-          <div className="flex flex-wrap items-center gap-3 rounded-lg bg-[#F8FAFC] p-3 text-xs dark:bg-[#080F1C]">
+          <div className="flex flex-wrap items-center gap-3 rounded-lg bg-[#F8FAFC] p-3 text-xs">
             <Button
               type="button"
               variant="secondary"
@@ -290,9 +290,9 @@ function FormBody({ type, item }: { type: 'LOST' | 'FOUND'; item?: Item }) {
               Use approximate map location
             </Button>
             {lat != null && lng != null && (
-              <span className="text-slate-600 dark:text-[#94A3B8]">Approximate coordinates set ({lat}, {lng})</span>
+              <span className="text-slate-600">Approximate coordinates set ({lat}, {lng})</span>
             )}
-            {locMsg && <span className="text-amber-700 dark:text-amber-300">{locMsg}</span>}
+            {locMsg && <span className="text-amber-700">{locMsg}</span>}
           </div>
           {(orgs.data?.length ?? 0) > 0 && (
             <SelectField label="Organization workspace (optional)" value={orgId} onChange={(e) => setOrgId(e.target.value)}>

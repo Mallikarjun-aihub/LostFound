@@ -61,26 +61,26 @@ export default function Saved() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9]">Saved listings &amp; searches</h1>
+      <h1 className="text-2xl font-bold text-[#0F172A]">Saved listings &amp; searches</h1>
       {err && <Alert kind="error">{err}</Alert>}
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-[#0F172A] dark:text-[#F1F5F9]">Saved searches</h2>
+        <h2 className="text-lg font-semibold text-[#0F172A]">Saved searches</h2>
         {searches === null ? (
-          <p className="text-sm text-[#64748B] dark:text-[#94A3B8]">Loading…</p>
+          <p className="text-sm text-[#64748B]">Loading…</p>
         ) : searches.length === 0 ? (
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs dark:border-[#263449] dark:bg-[#111C2E]">
-            <p className="text-sm text-[#64748B] dark:text-[#94A3B8]">No saved searches yet. Save a search from the Search page.</p>
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
+            <p className="text-sm text-[#64748B]">No saved searches yet. Save a search from the Search page.</p>
           </div>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {searches.map((s) => (
-              <div key={s.id} className="flex items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#263449] dark:bg-[#111C2E]">
+              <div key={s.id} className="flex items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
                 <div>
                   <Link to={searchUrl(s.search_parameters)} className="font-semibold text-brand-700 hover:underline">
                     {s.name}
                   </Link>
-                  <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                  <p className="text-xs text-[#64748B]">
                     {formatSearchSummary(s.search_parameters)}
                   </p>
                 </div>
@@ -92,12 +92,12 @@ export default function Saved() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-[#0F172A] dark:text-[#F1F5F9]">Saved listings</h2>
+        <h2 className="text-lg font-semibold text-[#0F172A]">Saved listings</h2>
         {items === null ? (
-          <p className="text-sm text-[#64748B] dark:text-[#94A3B8]">Loading…</p>
+          <p className="text-sm text-[#64748B]">Loading…</p>
         ) : items.length === 0 ? (
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs dark:border-[#263449] dark:bg-[#111C2E]">
-            <p className="text-sm text-[#64748B] dark:text-[#94A3B8]">No saved listings yet.</p>
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
+            <p className="text-sm text-[#64748B]">No saved listings yet.</p>
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

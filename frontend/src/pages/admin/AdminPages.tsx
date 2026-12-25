@@ -11,7 +11,7 @@ import { useApi } from '../../useApi'
 export function AdminLayout() {
   const { user } = useAuth()
   const link = ({ isActive }: { isActive: boolean }) =>
-    `rounded-full px-4 py-1.5 text-sm font-medium ${isActive ? 'bg-[#0F766E] text-white dark:bg-[#2DD4BF] dark:text-[#080F1C]' : 'bg-white ring-1 ring-[#E2E8F0] dark:bg-[#111C2E] dark:ring-[#263449]'}`
+    `rounded-full px-4 py-1.5 text-sm font-medium ${isActive ? 'bg-[#0F766E] text-white' : 'bg-white ring-1 ring-[#E2E8F0]'}`
   if (!user || (user.role !== 'moderator' && user.role !== 'admin')) {
     return <Alert kind="error">You do not have access to this area.</Alert>
   }
@@ -35,12 +35,12 @@ export function AdminLayout() {
 
 function Table({ head, children }: { head: string[]; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white shadow-xs dark:border-[#263449] dark:bg-[#111C2E]">
+    <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white shadow-xs">
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-[#E2E8F0] text-[#64748B] dark:border-[#263449] dark:text-[#94A3B8]">
+        <thead className="border-b border-[#E2E8F0] text-[#64748B]">
           <tr>{head.map((h) => <th key={h} scope="col" className="px-4 py-3 font-semibold">{h}</th>)}</tr>
         </thead>
-        <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#263449]">{children}</tbody>
+        <tbody className="divide-y divide-[#E2E8F0]">{children}</tbody>
       </table>
     </div>
   )
@@ -60,7 +60,7 @@ export function AdminOverview() {
     <div className="space-y-6">
       <dl className="grid grid-cols-2 gap-4 md:grid-cols-3">
         {cards.map(([l, n]) => (
-          <div key={l} className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#263449] dark:bg-[#111C2E]">
+          <div key={l} className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
             <dd className="text-3xl font-bold text-brand-700">{n}</dd>
             <dt className="text-sm text-slate-600">{l}</dt>
           </div>
@@ -388,7 +388,7 @@ export function AdminSettings() {
               <button
                 key={c.id}
                 onClick={async () => { await adminApi.updateCategory(c.id, { is_active: !c.is_active }); cats.reload() }}
-                className={`rounded-full px-3 py-1 text-xs font-medium ring-1 ${c.is_active ? 'bg-white ring-[#E2E8F0] dark:bg-[#080F1C] dark:ring-[#263449]' : 'bg-slate-100 text-slate-400 ring-slate-200 line-through dark:bg-[#080F1C]/40 dark:ring-[#263449]'}`}
+                className={`rounded-full px-3 py-1 text-xs font-medium ring-1 ${c.is_active ? 'bg-white ring-[#E2E8F0]' : 'bg-slate-100 text-slate-400 ring-slate-200 line-through'}`}
               >
                 {c.name} {c.is_high_risk ? '(high-risk)' : ''} {c.is_blocked ? '(blocked)' : ''}
               </button>
@@ -412,7 +412,7 @@ export function AdminSettings() {
           <Button type="submit">Save setting</Button>
         </form>
         {settings.data && (
-          <pre className="mt-3 rounded-lg bg-[#F8FAFC] p-3 text-xs text-[#0F172A] dark:bg-[#080F1C] dark:text-[#F1F5F9]">
+          <pre className="mt-3 rounded-lg bg-[#F8FAFC] p-3 text-xs text-[#0F172A]">
             {JSON.stringify(settings.data, null, 2)}
           </pre>
         )}

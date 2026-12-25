@@ -34,7 +34,7 @@ function MapBrowse({ items }: { items: ItemSummary[] }) {
           <span>Approximate locations only (exact addresses are never shown)</span>
           <span>{withCoords.length} mapped</span>
         </div>
-      <div className="relative h-72 w-full overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] dark:border-[#263449] dark:bg-[#080F1C]">
+      <div className="relative h-72 w-full overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]">
         <svg viewBox="0 0 100 60" className="h-full w-full">
           <defs>
             <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
@@ -63,9 +63,9 @@ function MapBrowse({ items }: { items: ItemSummary[] }) {
           <Link
             key={item.id}
             to={`/items/${item.id}`}
-            className="flex items-center justify-between rounded-lg border border-[#E2E8F0] px-3 py-2 text-sm hover:bg-[#F8FAFC] dark:border-[#263449] dark:hover:bg-[#080F1C]"
+            className="flex items-center justify-between rounded-lg border border-[#E2E8F0] px-3 py-2 text-sm hover:bg-[#F8FAFC]"
           >
-            <span className="truncate font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+            <span className="truncate font-medium text-[#0F172A]">
               <span className={item.report_type === 'LOST' ? 'text-rose-700' : 'text-teal-700'}>
                 [{item.report_type}]
               </span>{' '}
@@ -155,7 +155,7 @@ export default function Search() {
       <form
         aria-label="Search filters"
         role="search"
-        className="space-y-4 self-start rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs dark:border-[#263449] dark:bg-[#111C2E]"
+        className="space-y-4 self-start rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs"
         onSubmit={(e) => {
           e.preventDefault()
           set({ q: q.trim(), city: city.trim() })
@@ -176,10 +176,10 @@ export default function Search() {
           {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
         </SelectField>
         <TextField label="City" value={city} maxLength={100} onChange={(e) => setCity(e.target.value)} />
-        <div className="space-y-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 dark:border-[#263449] dark:bg-[#080F1C]">
+        <div className="space-y-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">Nearby search</span>
-            <button type="button" onClick={useMyLocation} className="text-xs font-semibold text-[#0F766E] hover:underline dark:text-[#2DD4BF]">
+            <span className="text-xs font-semibold text-[#0F172A]">Nearby search</span>
+            <button type="button" onClick={useMyLocation} className="text-xs font-semibold text-[#0F766E] hover:underline">
               Use my location
             </button>
           </div>
@@ -202,15 +202,15 @@ export default function Search() {
           Include returned items
         </label>
         <div className="flex gap-2">
-          <button className="flex-1 rounded-lg bg-[#0F766E] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 dark:bg-[#2DD4BF] dark:text-[#080F1C]">Apply</button>
-          <button type="button" onClick={clear} className="rounded-lg border border-[#E2E8F0] px-4 py-2.5 text-sm font-semibold text-[#0F172A] dark:border-[#263449] dark:text-[#F1F5F9]">Clear</button>
+          <button className="flex-1 rounded-lg bg-[#0F766E] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">Apply</button>
+          <button type="button" onClick={clear} className="rounded-lg border border-[#E2E8F0] px-4 py-2.5 text-sm font-semibold text-[#0F172A]">Clear</button>
         </div>
 
         {user && (
-          <div className="space-y-2 border-t border-[#E2E8F0] pt-3 dark:border-[#263449]">
+          <div className="space-y-2 border-t border-[#E2E8F0] pt-3">
             <TextField label="Save this search" value={saveName} onChange={(e) => setSaveName(e.target.value)} placeholder="e.g. Keys in NYC" />
             <Button type="button" variant="secondary" className="w-full" onClick={saveCurrentSearch}>Save search</Button>
-            {saveMsg && <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">{saveMsg}</p>}
+            {saveMsg && <p className="text-xs text-[#64748B]">{saveMsg}</p>}
           </div>
         )}
       </form>

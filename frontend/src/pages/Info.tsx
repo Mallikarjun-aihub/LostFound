@@ -140,7 +140,7 @@ export function Faq() {
         <div aria-live="polite">
           {err && <div className="mt-3"><Alert kind="error">{err}</Alert></div>}
           {reply && (
-            <div className="mt-3 space-y-2 rounded-lg bg-white p-3 text-sm ring-1 ring-[#E2E8F0] dark:bg-[#111C2E] dark:ring-[#263449]">
+            <div className="mt-3 space-y-2 rounded-lg bg-white p-3 text-sm ring-1 ring-[#E2E8F0]">
               <p>{reply.answer}</p>
               {reply.suggested_links.length > 0 && (
                 <div className="flex flex-wrap gap-3">

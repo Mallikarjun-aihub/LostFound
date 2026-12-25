@@ -19,13 +19,13 @@ export function MyReports() {
         <h1 className="text-3xl font-bold tracking-tight">My reports</h1>
         <div className="flex gap-2">
           <Link to="/report/lost" className="rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold text-white">Report lost</Link>
-          <Link to="/report/found" className="rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-semibold text-[#0F172A] dark:border-[#263449] dark:bg-[#111C2E] dark:text-[#F1F5F9]">Report found</Link>
+          <Link to="/report/found" className="rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-semibold text-[#0F172A]">Report found</Link>
         </div>
       </div>
       <div role="tablist" aria-label="Report type" className="flex gap-2">
         {tabs.map(([v, l]) => (
           <button key={l} role="tab" aria-selected={type === v} onClick={() => { setType(v); setPage(1) }}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium ${type === v ? 'bg-[#0F766E] text-white dark:bg-[#2DD4BF] dark:text-[#080F1C]' : 'bg-white ring-1 ring-[#E2E8F0] dark:bg-[#111C2E] dark:ring-[#263449]'}`}>{l}</button>
+            className={`rounded-full px-4 py-1.5 text-sm font-medium ${type === v ? 'bg-[#0F766E] text-white' : 'bg-white ring-1 ring-[#E2E8F0]'}`}>{l}</button>
         ))}
       </div>
       {list.loading ? <Spinner /> : list.data && list.data.items.length === 0 ? (
@@ -55,8 +55,8 @@ export function MyClaims() {
         <ul className="space-y-3">
           {list.data.map((c) => (
             <li key={c.id}>
-              <Link to={`/claims/${c.id}`} className="flex items-center gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs hover:shadow-md dark:border-[#263449] dark:bg-[#111C2E]">
-                {c.item.thumb_url ? <img src={mediaUrl(c.item.thumb_url)} alt="" className="size-16 rounded-lg object-cover" /> : <div className="size-16 rounded-lg bg-[#F8FAFC] dark:bg-[#080F1C]" />}
+              <Link to={`/claims/${c.id}`} className="flex items-center gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs hover:shadow-md">
+                {c.item.thumb_url ? <img src={mediaUrl(c.item.thumb_url)} alt="" className="size-16 rounded-lg object-cover" /> : <div className="size-16 rounded-lg bg-[#F8FAFC]" />}
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{c.item.title}</p>
                   <p className="text-sm text-slate-600">Updated {formatDate(c.updated_at)}</p>
@@ -130,7 +130,7 @@ export function Messages() {
               <li key={c.id}>
                 <button
                   onClick={() => setActive(c)}
-                  className={`w-full text-left flex items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-xs ring-1 dark:bg-[#111C2E] ${active?.id === c.id ? 'ring-[#0F766E] dark:ring-[#2DD4BF]' : 'ring-[#E2E8F0] dark:ring-[#263449]'} hover:shadow-md`}
+                  className={`w-full text-left flex items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-xs ring-1 ${active?.id === c.id ? 'ring-[#0F766E]' : 'ring-[#E2E8F0]'} hover:shadow-md`}
                 >
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{c.item_title}</p>
@@ -144,11 +144,11 @@ export function Messages() {
           </ul>
 
           {active ? (
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs space-y-4 dark:border-[#263449] dark:bg-[#111C2E]">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3 dark:border-[#263449]">
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
                 <div>
-                  <h2 className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">{active.item_title}</h2>
-                  <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">With {active.other_display_name}</p>
+                  <h2 className="font-semibold text-[#0F172A]">{active.item_title}</h2>
+                  <p className="text-xs text-[#64748B]">With {active.other_display_name}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   {active.claim_id && (
@@ -164,9 +164,9 @@ export function Messages() {
 
               <div className="max-h-80 space-y-2 overflow-y-auto">
                 {msgs.map((m) => (
-                  <div key={m.id} className={`rounded-xl px-3 py-2 text-sm ${m.mine ? 'ml-8 bg-[#CCFBF1] text-[#0F172A] dark:bg-[#123C3B] dark:text-[#F1F5F9]' : 'mr-8 bg-[#F8FAFC] text-[#0F172A] dark:bg-[#080F1C] dark:text-[#F1F5F9]'}`}>
+                  <div key={m.id} className={`rounded-xl px-3 py-2 text-sm ${m.mine ? 'ml-8 bg-[#CCFBF1] text-[#0F172A]' : 'mr-8 bg-[#F8FAFC] text-[#0F172A]'}`}>
                     <p className="whitespace-pre-wrap">{m.body}</p>
-                    <p className="mt-1 text-[11px] text-[#64748B] dark:text-[#94A3B8]">{formatDateTime(m.created_at)}</p>
+                    <p className="mt-1 text-[11px] text-[#64748B]">{formatDateTime(m.created_at)}</p>
                   </div>
                 ))}
               </div>
@@ -174,7 +174,7 @@ export function Messages() {
               {!active.read_only && (
                 <form onSubmit={send} className="flex gap-2">
                   <input
-                    className="flex-1 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] dark:border-[#263449] dark:bg-[#080F1C] dark:text-[#F1F5F9]"
+                    className="flex-1 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A]"
                     placeholder="Write a message…"
                     value={text}
                     onChange={(e) => setText(e.target.value)}
@@ -184,7 +184,7 @@ export function Messages() {
               )}
             </div>
           ) : (
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 text-sm text-[#64748B] dark:border-[#263449] dark:bg-[#111C2E] dark:text-[#94A3B8]">
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 text-sm text-[#64748B]">
               Select a conversation to read and reply.
             </div>
           )}

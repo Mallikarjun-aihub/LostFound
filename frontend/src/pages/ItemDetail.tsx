@@ -39,7 +39,7 @@ export default function ItemDetail() {
             <StatusBadge status={item.status} />
           </div>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">{item.title}</h1>
-          <p className="mt-1 text-slate-600 dark:text-[#94A3B8]">
+          <p className="mt-1 text-slate-600">
             {item.report_type === 'LOST' ? 'Lost' : 'Found'} {formatDateTime(item.event_at, tz)} · {[item.city, countryName(item.country_code)].filter(Boolean).join(', ')}
           </p>
         </header>
@@ -143,7 +143,7 @@ function Gallery({ item }: { item: Item }) {
   return (
     <section aria-label="Photos" className="space-y-3">
       <img src={mediaUrl(current.url)} alt={`${item.title}, photo ${index + 1} of ${item.images.length}`}
-        className="max-h-[28rem] w-full rounded-2xl bg-[#F8FAFC] object-contain ring-1 ring-[#E2E8F0] dark:bg-[#080F1C] dark:ring-[#263449]" />
+        className="max-h-[28rem] w-full rounded-2xl bg-[#F8FAFC] object-contain ring-1 ring-[#E2E8F0]" />
       {item.images.length > 1 && (
         <ul className="flex gap-2">
           {item.images.map((img, i) => (
@@ -175,7 +175,7 @@ function OwnerActions({ item, onChange }: { item: Item; onChange: () => void }) 
       setError(errorMessage(e))
     }
   }
-  const edit = <Link to={`/items/${item.id}/edit`} className="inline-flex items-center justify-center rounded-lg border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC] dark:border-[#263449] dark:bg-[#080F1C] dark:text-[#F1F5F9]">Edit report</Link>
+  const edit = <Link to={`/items/${item.id}/edit`} className="inline-flex items-center justify-center rounded-lg border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]">Edit report</Link>
   const s = item.status
 
   return (
@@ -242,7 +242,7 @@ function ResponsesList({ itemId }: { itemId: string }) {
       {!data || data.length === 0 ? <p className="text-sm text-slate-600">Nobody has responded yet. Finders can message you without seeing your contact details.</p> : (
         <ul className="space-y-4">
           {data.filter((r) => r.status !== 'dismissed').map((r) => (
-            <li key={r.id} className="rounded-lg bg-[#F8FAFC] p-4 dark:bg-[#080F1C]">
+            <li key={r.id} className="rounded-lg bg-[#F8FAFC] p-4">
               <p className="text-sm text-slate-500">{r.responder_display_name} · {formatDate(r.created_at)}</p>
               <p className="mt-1 whitespace-pre-wrap">{r.message}</p>
               {r.image_url && <img src={mediaUrl(r.image_url)} alt="Finder attachment" className="mt-2 max-h-48 rounded-lg object-cover" />}
@@ -416,7 +416,7 @@ function PotentialMatchesPanel({ itemId, hasImages }: { itemId: string; hasImage
       {matches.length > 0 && (
         <ul className="space-y-3">
           {matches.map((m) => (
-            <li key={m.match_id} className="rounded-lg bg-[#F8FAFC] p-3 text-sm dark:bg-[#080F1C]">
+            <li key={m.match_id} className="rounded-lg bg-[#F8FAFC] p-3 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Link to={`/items/${m.item.id}`} className="font-semibold text-brand-700 underline">
                   {m.item.title} ({m.item.city})
@@ -445,7 +445,7 @@ function PotentialMatchesPanel({ itemId, hasImages }: { itemId: string; hasImage
           <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Visually similar photos</h3>
           <div className="flex flex-wrap gap-3">
             {visual.map((v) => (
-              <Link key={v.item.id} to={`/items/${v.item.id}`} className="rounded-lg border border-[#E2E8F0] p-2 text-xs hover:bg-[#F8FAFC] dark:border-[#263449] dark:hover:bg-[#080F1C]">
+              <Link key={v.item.id} to={`/items/${v.item.id}`} className="rounded-lg border border-[#E2E8F0] p-2 text-xs hover:bg-[#F8FAFC]">
                 {v.item.title} ({Math.round(v.similarity * 100)}% visual)
               </Link>
             ))}

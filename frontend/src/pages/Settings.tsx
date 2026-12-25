@@ -10,7 +10,7 @@ import { LANGUAGES } from '../i18n'
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs dark:border-[#263449] dark:bg-[#111C2E]">
+    <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
       <h2 className="text-lg font-semibold">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
@@ -82,7 +82,7 @@ function ProfileSection() {
           </div>
         )}
         <div className="flex flex-wrap gap-2">
-          <label className="cursor-pointer rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-200 dark:bg-[#080F1C] dark:text-[#F1F5F9] dark:ring-1 dark:ring-[#263449]">
+          <label className="cursor-pointer rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-200">
             {avatarBusy ? 'Uploading…' : 'Upload photo'}
             <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={onAvatarChange} />
           </label>
@@ -104,12 +104,12 @@ function ProfileSection() {
         <TextField label="Email" value={user!.email} readOnly hint="Email cannot be changed yet." />
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="lang" className="block text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+            <label htmlFor="lang" className="block text-sm font-medium text-[#0F172A]">
               Language
             </label>
             <select
               id="lang"
-              className="mt-1 block w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2.5 text-sm shadow-xs dark:border-[#263449] dark:bg-[#080F1C] dark:text-[#F1F5F9]"
+              className="mt-1 block w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2.5 text-sm shadow-xs"
               {...register('preferred_language')}
             >
               {LANGUAGES.map((l) => (
@@ -118,12 +118,12 @@ function ProfileSection() {
             </select>
           </div>
           <div>
-            <label htmlFor="tz" className="block text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+            <label htmlFor="tz" className="block text-sm font-medium text-[#0F172A]">
               Time zone
             </label>
             <select
               id="tz"
-              className="mt-1 block w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2.5 text-sm shadow-xs dark:border-[#263449] dark:bg-[#080F1C] dark:text-[#F1F5F9]"
+              className="mt-1 block w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2.5 text-sm shadow-xs"
               {...register('preferred_timezone')}
             >
               {zones.map((z) => (
@@ -176,7 +176,7 @@ function NotificationPrefsSection() {
           />
           Email me when I receive new messages
         </label>
-        <p className="text-xs text-slate-500 dark:text-[#94A3B8]">Security-critical and claim-decision emails remain enabled.</p>
+        <p className="text-xs text-slate-500">Security-critical and claim-decision emails remain enabled.</p>
         {saved && <Alert kind="success">Notification preferences saved.</Alert>}
         <div className="flex items-center gap-3">
           <Button type="button" variant="secondary" onClick={save}>Save preferences</Button>

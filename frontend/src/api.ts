@@ -247,7 +247,7 @@ export type Claim = ClaimSummary & {
   viewer_role: 'finder' | 'claimant' | 'moderator'; events: ClaimEvent[]
   handover: {
     status: string; finder_confirmed_at: string | null; claimant_confirmed_at: string | null
-    completed_at: string | null; otp_pending?: boolean; otp_verified_at?: string | null
+    completed_at: string | null; otp_pending?: boolean; otp_verified_at?: string | null; otp_code?: string | null
   } | null
   conversation_id: string | null
 }
@@ -332,7 +332,7 @@ export const claimsApi = {
   respond: (id: string, message: string) => post<Claim>(`/claims/${id}/respond`, { message }),
   withdraw: (id: string) => post<Claim>(`/claims/${id}/withdraw`),
   confirmHandover: (id: string) => post<Claim>(`/claims/${id}/handover/confirm`),
-  generateOtp: (id: string) => post<{ code: string; expires_at: string }>(`/claims/${id}/handover/otp`),
+  generateOtp: (id: string) => post<{ sent: boolean; expires_at: string }>(`/claims/${id}/handover/otp`),
   verifyOtp: (id: string, code: string) => post<Claim>(`/claims/${id}/handover/verify-otp`, { code }),
   conversations: () => apiFetch<Conversation[]>('/conversations'),
   messages: (convId: string) => apiFetch<ChatMessage[]>(`/conversations/${convId}/messages`),

@@ -157,7 +157,7 @@ def test_suspending_a_user_signs_them_out_and_blocks_login(emails):
 
 def test_analytics_and_public_stats():
     finder, claimant, item, claim = claim_item(approve=True)
-    claimant.post(f"/claims/{claim['id']}/handover/confirm")
+    finder.post(f"/claims/{claim['id']}/handover/confirm")
     make_lost(signup("owner@example.com"))
     admin = signup("root@example.com", role="admin")
     a = admin.get("/admin/analytics").json()

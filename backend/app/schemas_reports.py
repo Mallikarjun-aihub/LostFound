@@ -253,6 +253,7 @@ class HandoverOut(BaseModel):
     completed_at: datetime | None
     otp_pending: bool = False
     otp_verified_at: datetime | None = None
+    otp_code: str | None = None
 
 
 class ClaimItemRef(BaseModel):

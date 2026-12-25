@@ -22,15 +22,24 @@ export default function ClaimDetail() {
   const [actionError, setActionError] = useState('')
   const [note, setNote] = useState('')
   const [otpCode, setOtpCode] = useState('')
-  const [generatedOtp, setGeneratedOtp] = useState<string | null>(null)
+  const [otpSentMsg, setOtpSentMsg] = useState('')
   const [otpMsg, setOtpMsg] = useState('')
   const tz = user?.preferred_timezone ?? 'UTC'
+
+  const arranging = claim?.status === 'approved' && claim?.handover?.status === 'arranging'
+  const done = claim?.handover?.status === 'completed'
 
   useEffect(() => {
     const onFocus = () => reload()
     window.addEventListener('focus', onFocus)
     return () => window.removeEventListener('focus', onFocus)
   }, [reload])
+
+  useEffect(() => {
+    if (!arranging || done) return
+    const timer = setInterval(() => reload(), 5000)
+    return () => clearInterval(timer)
+  }, [arranging, done, reload])
 
   if (loading) return <Spinner />
   if (error || !claim) return <Alert kind="error">{error ?? 'Claim not found.'}</Alert>
@@ -42,8 +51,6 @@ export default function ClaimDetail() {
   const reviewer = claim.viewer_role === 'finder' || claim.viewer_role === 'moderator'
   const claimant = claim.viewer_role === 'claimant'
   const active = ['pending', 'info_requested', 'approved'].includes(claim.status)
-  const arranging = claim.status === 'approved' && claim.handover?.status === 'arranging'
-  const done = claim.handover?.status === 'completed'
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -112,33 +119,37 @@ export default function ClaimDetail() {
           <div className="mt-4 rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-semibold text-[#0F172A]">Handover one-time passcode (optional)</h3>
+                <h3 className="text-sm font-semibold text-[#0F172A]">Handover one-time passcode</h3>
                 <p className="text-xs text-slate-600">
                   {claim.handover?.otp_verified_at
                     ? 'Passcode verified in person.'
-                    : 'Generate a 6-digit code and share it in person to verify the handover.'}
+                    : reviewer
+                      ? 'Click Generate OTP to send a 6-digit code to the owner, then ask them for the code at meetup.'
+                      : 'Tell your 6-digit passcode to the finder in person so they can verify and confirm handover.'}
                 </p>
               </div>
-              {!claim.handover?.otp_verified_at && (
+              {reviewer && !claim.handover?.otp_verified_at && (
                 <Button
                   variant="secondary"
                   onClick={async () => {
-                    setActionError(''); setOtpMsg('')
+                    setActionError(''); setOtpMsg(''); setOtpSentMsg('')
                     try {
-                      const r = await claimsApi.generateOtp(claim.id)
-                      setGeneratedOtp(r.code)
+                      await claimsApi.generateOtp(claim.id)
+                      setOtpSentMsg('6-digit passcode sent to the owner. Ask them for the code at meetup and enter it below.')
                       reload()
                     } catch (e) { setActionError(errorMessage(e)) }
                   }}
                 >
-                  Generate OTP
+                  {claim.handover?.otp_pending ? 'Regenerate OTP' : 'Generate OTP'}
                 </Button>
               )}
             </div>
-            {generatedOtp && (
-              <Alert kind="info">Your 6-digit handover passcode: <strong className="font-mono text-base">{generatedOtp}</strong> (valid for 15 minutes). Share this code with the other person to verify.</Alert>
+
+            {reviewer && otpSentMsg && (
+              <Alert kind="info">{otpSentMsg}</Alert>
             )}
-            {claim.handover?.otp_pending && !claim.handover?.otp_verified_at && !generatedOtp && (
+
+            {reviewer && claim.handover?.otp_pending && !claim.handover?.otp_verified_at && (
               <div className="flex flex-wrap items-end gap-2">
                 <input
                   type="text"
@@ -155,7 +166,8 @@ export default function ClaimDetail() {
                     setActionError(''); setOtpMsg('')
                     try {
                       await claimsApi.verifyOtp(claim.id, otpCode)
-                      setOtpCode(''); setOtpMsg('Passcode verified!'); reload()
+                      setOtpCode(''); setOtpSentMsg(''); setOtpMsg('Passcode verified! You can now confirm handover.')
+                      reload()
                     } catch (e) { setActionError(errorMessage(e)) }
                   }}
                 >
@@ -163,12 +175,27 @@ export default function ClaimDetail() {
                 </Button>
               </div>
             )}
+
+            {claimant && claim.handover?.otp_code && !claim.handover?.otp_verified_at && (
+              <Alert kind="info">
+                Your 6-digit handover passcode: <strong className="font-mono text-base">{claim.handover.otp_code}</strong> (valid for 15 minutes). Tell this code to the finder in person when collecting the item.
+              </Alert>
+            )}
+
+            {claimant && !claim.handover?.otp_pending && !claim.handover?.otp_verified_at && (
+              <p className="text-xs text-slate-600">
+                Waiting for the finder to generate an OTP or confirm handover in person.
+              </p>
+            )}
+
             {otpMsg && <Alert kind="success">{otpMsg}</Alert>}
           </div>
-          <div className="mt-4">
-            <ConfirmButton label="Confirm handover" confirmLabel="Yes, it was handed over" message="Confirm the item changed hands? This resolves the report and cannot be undone."
-              onConfirm={run(() => claimsApi.confirmHandover(claim.id))} />
-          </div>
+          {reviewer && (
+            <div className="mt-4">
+              <ConfirmButton label="Confirm handover" confirmLabel="Yes, it was handed over" message="Confirm the item changed hands? This resolves the report and cannot be undone."
+                onConfirm={run(() => claimsApi.confirmHandover(claim.id))} />
+            </div>
+          )}
         </Panel>
       )}
       {(done || claim.status === 'rejected') && claim.conversation_id && (

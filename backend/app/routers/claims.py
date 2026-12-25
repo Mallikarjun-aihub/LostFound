@@ -11,14 +11,14 @@ from sqlalchemy.orm import Session, selectinload
 from app import rate_limit
 from app.database import get_db
 from app.deps import get_current_user, is_staff, require_verified
-from app.models import ACTIVE_CLAIM_STATUSES, Claim, ClaimEvent, Conversation, Handover, Item, User
+from app.models import ACTIVE_CLAIM_STATUSES, Claim, ClaimEvent, Conversation, Handover, Item, Notification, User
 from app.routers.items import load_item
 from app.schemas_reports import (
     ClaimCreate, ClaimDecision, ClaimEventOut, ClaimItemRef, ClaimOut, ClaimRespond, ClaimSummary, HandoverOut,
 )
 from app.security import hash_token, now_utc
 from app.services import audit, item_status
-from app.services.notifications import notify
+from app.services.notifications import notify, notify_in_app
 
 router = APIRouter(tags=["claims"])
 
@@ -78,6 +78,22 @@ def claim_out(db: Session, claim: Claim, item: Item, role: str) -> ClaimOut:
             actor = "moderator"
         events.append(ClaimEventOut(event_type=e.event_type, note=e.note, actor_role=actor, created_at=e.created_at))
     h = claim.handover
+    otp_code = None
+    if h and role == "claimant" and h.otp_code_hash and h.otp_verified_at is None:
+        if h.otp_expires_at is None or h.otp_expires_at >= now_utc():
+            n = db.scalar(
+                select(Notification)
+                .where(
+                    Notification.user_id == claim.claimant_user_id,
+                    Notification.type == "handover_otp",
+                    Notification.link == f"/claims/{claim.id}",
+                )
+                .order_by(Notification.created_at.desc())
+                .limit(1)
+            )
+            candidate = (n.payload or {}).get("otp_code") if n else None
+            if candidate and hash_token(str(candidate)) == h.otp_code_hash:
+                otp_code = str(candidate)
     return ClaimOut(
         id=claim.id, status=claim.status, answers=claim.answers, message=claim.message,
         decision_reason=claim.decision_reason, created_at=claim.created_at, updated_at=claim.updated_at,
@@ -87,6 +103,7 @@ def claim_out(db: Session, claim: Claim, item: Item, role: str) -> ClaimOut:
             claimant_confirmed_at=h.claimant_confirmed_at, completed_at=h.completed_at,
             otp_pending=bool(h.otp_code_hash and h.otp_verified_at is None),
             otp_verified_at=h.otp_verified_at,
+            otp_code=otp_code,
         ) if h else None,
         conversation_id=conv,
     )
@@ -263,9 +280,9 @@ def withdraw_claim(claim_id: uuid.UUID, background: BackgroundTasks,
 @router.post("/claims/{claim_id}/handover/confirm", response_model=ClaimOut)
 def confirm_handover(claim_id: uuid.UUID, background: BackgroundTasks,
                      user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """Finder or claimant confirms the item changed hands. That resolves the report."""
+    """Only the finder returning the item confirms the handover. That resolves the report."""
     claim, item, role = _load_claim(db, claim_id, user)
-    if role not in ("finder", "claimant"):
+    if role not in ("finder", "moderator"):
         raise HTTPException(status_code=403, detail="forbidden")
     h = claim.handover
     if claim.status != "approved" or h is None or h.status != "arranging":
@@ -273,16 +290,12 @@ def confirm_handover(claim_id: uuid.UUID, background: BackgroundTasks,
     if item.status != "claim_pending":
         raise HTTPException(status_code=409, detail="report_locked")
     now = now_utc()
-    if role == "finder":
-        h.finder_confirmed_at = now
-    else:
-        h.claimant_confirmed_at = now
+    h.finder_confirmed_at = now
     h.status, h.completed_at = "completed", now
     _event(db, claim, user, "handover_completed")
     item_status.change_status(db, item, "returned", actor=user, trigger="handover_confirmed")
     audit.log(db, user, "handover.completed", "claim", claim.id)
-    other_id = claim.claimant_user_id if role == "finder" else item.created_by_user_id
-    notify(background, db.get(User, other_id), "Handover confirmed",
+    notify(background, db.get(User, claim.claimant_user_id), "Handover confirmed",
            f'The handover of "{item.title}" was confirmed. The report is now resolved.', f"/claims/{claim.id}",
            db=db, notif_type="claim")
     db.commit()
@@ -295,9 +308,9 @@ class VerifyOtpIn(BaseModel):
 
 @router.post("/claims/{claim_id}/handover/otp")
 def generate_handover_otp(claim_id: uuid.UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """Generate a 6-digit one-time passcode for in-person handover verification (PRD 5, 6.13, Release 3)."""
+    """Finder generates a 6-digit OTP and sends it to the claimant for in-person verification."""
     claim, item, role = _load_claim(db, claim_id, user)
-    if role not in ("finder", "claimant"):
+    if role not in ("finder", "moderator"):
         raise HTTPException(status_code=403, detail="forbidden")
     h = claim.handover
     if claim.status != "approved" or h is None or h.status != "arranging":
@@ -307,8 +320,17 @@ def generate_handover_otp(claim_id: uuid.UUID, user: User = Depends(get_current_
     h.otp_expires_at = now_utc() + timedelta(minutes=15)
     h.otp_verified_at = None
     _event(db, claim, user, "handover_otp_generated")
+    notify_in_app(
+        db,
+        db.get(User, claim.claimant_user_id),
+        "handover_otp",
+        "Your handover one-time passcode",
+        f'Your 6-digit handover passcode for "{item.title}" is {code}. Tell this code to the finder in person when collecting the item.',
+        f"/claims/{claim.id}",
+        payload={"otp_code": code},
+    )
     db.commit()
-    return {"code": code, "expires_at": h.otp_expires_at}
+    return {"sent": True, "expires_at": h.otp_expires_at}
 
 
 @router.post("/claims/{claim_id}/handover/verify-otp", response_model=ClaimOut)
@@ -317,7 +339,7 @@ def verify_handover_otp(
     user: User = Depends(get_current_user), db: Session = Depends(get_db),
 ):
     claim, item, role = _load_claim(db, claim_id, user)
-    if role not in ("finder", "claimant"):
+    if role not in ("finder", "moderator"):
         raise HTTPException(status_code=403, detail="forbidden")
     h = claim.handover
     if claim.status != "approved" or h is None or h.status != "arranging" or not h.otp_code_hash:

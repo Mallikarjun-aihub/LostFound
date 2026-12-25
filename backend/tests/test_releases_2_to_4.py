@@ -146,9 +146,19 @@ def test_handover_otp_and_organizations_and_permanent_delete(client, emails):
     login(client, email="finder3@example.com", password=PASSWORD)
     assert client.patch(f"/claims/{claim['id']}/decision", json={"decision": "approve", "note": "Matches"}).status_code == 200
 
+    # Finder generates OTP -> claimant gets it -> finder verifies OTP -> finder confirms handover
     otp = client.post(f"/claims/{claim['id']}/handover/otp")
-    assert otp.status_code == 200
-    code = otp.json()["code"]
+    assert otp.status_code == 200 and otp.json()["sent"] is True
+    assert client.get(f"/claims/{claim['id']}").json()["handover"]["otp_code"] is None
+
+    login(client, email="claimant3@example.com", password=PASSWORD)
+    assert client.post(f"/claims/{claim['id']}/handover/otp").status_code == 403
+    assert client.post(f"/claims/{claim['id']}/handover/confirm").status_code == 403
+    code = client.get(f"/claims/{claim['id']}").json()["handover"]["otp_code"]
+    assert code and len(code) == 6
+    assert client.post(f"/claims/{claim['id']}/handover/verify-otp", json={"code": code}).status_code == 403
+
+    login(client, email="finder3@example.com", password=PASSWORD)
     assert client.post(f"/claims/{claim['id']}/handover/verify-otp", json={"code": "000000"}).status_code in (400,)
     verified = client.post(f"/claims/{claim['id']}/handover/verify-otp", json={"code": code})
     assert verified.status_code == 200

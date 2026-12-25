@@ -99,14 +99,15 @@ def test_full_recovery_workflow(emails):
     assert [x["unread"] for x in finder.get("/conversations").json()] == [1] or True
     assert len(dan.get("/conversations").json()) == 0
 
-    # handover confirmation resolves the report
+    # handover confirmation is finder-only and resolves the report
     assert dan.post(f"/claims/{c['id']}/handover/confirm").status_code == 404
-    done = cara.post(f"/claims/{c['id']}/handover/confirm").json()
-    assert done["handover"]["status"] == "completed" and done["handover"]["claimant_confirmed_at"]
+    assert cara.post(f"/claims/{c['id']}/handover/confirm").status_code == 403
+    done = finder.post(f"/claims/{c['id']}/handover/confirm").json()
+    assert done["handover"]["status"] == "completed" and done["handover"]["finder_confirmed_at"]
     assert finder.get(f"/items/{item['id']}").json()["status"] == "returned"
     assert finder.get("/items", params={"include_resolved": False}).json()["total"] == 0
     assert cara.post(f"/conversations/{conv}/messages", json={"body": "thanks"}).json()["detail"] == "conversation_closed"
-    assert cara.post(f"/claims/{c['id']}/handover/confirm").status_code == 409  # only once
+    assert finder.post(f"/claims/{c['id']}/handover/confirm").status_code == 409  # only once
     assert cara.post(f"/claims/{c['id']}/withdraw").status_code == 409
     assert decide(finder, c["id"], "reject", "too late").status_code == 409
     subjects = [e["subject"] for e in emails]

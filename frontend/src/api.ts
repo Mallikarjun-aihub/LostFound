@@ -108,7 +108,7 @@ const inflightGet = new Map<string, Promise<unknown>>()
 const CACHE_TTL_MS = 20_000
 
 function isCacheableGet(path: string): boolean {
-  return !path.startsWith('/users/me') && !path.startsWith('/notifications') && !path.startsWith('/conversations') && !path.startsWith('/auth/')
+  return !path.startsWith('/users/me') && !path.startsWith('/notifications') && !path.startsWith('/conversations') && !path.startsWith('/claims') && !path.startsWith('/auth/')
 }
 
 export async function apiFetch<T>(

@@ -26,6 +26,12 @@ export default function ClaimDetail() {
   const [otpMsg, setOtpMsg] = useState('')
   const tz = user?.preferred_timezone ?? 'UTC'
 
+  useEffect(() => {
+    const onFocus = () => reload()
+    window.addEventListener('focus', onFocus)
+    return () => window.removeEventListener('focus', onFocus)
+  }, [reload])
+
   if (loading) return <Spinner />
   if (error || !claim) return <Alert kind="error">{error ?? 'Claim not found.'}</Alert>
 
@@ -130,9 +136,9 @@ export default function ClaimDetail() {
               )}
             </div>
             {generatedOtp && (
-              <Alert kind="info">Your 6-digit handover passcode: <strong className="font-mono text-base">{generatedOtp}</strong> (valid for 15 minutes)</Alert>
+              <Alert kind="info">Your 6-digit handover passcode: <strong className="font-mono text-base">{generatedOtp}</strong> (valid for 15 minutes). Share this code with the other person to verify.</Alert>
             )}
-            {claim.handover?.otp_pending && !claim.handover?.otp_verified_at && (
+            {claim.handover?.otp_pending && !claim.handover?.otp_verified_at && !generatedOtp && (
               <div className="flex flex-wrap items-end gap-2">
                 <input
                   type="text"

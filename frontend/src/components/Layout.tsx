@@ -72,18 +72,15 @@ export default function Layout() {
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/90 backdrop-blur-sm transition-colors duration-200">
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
+      <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex shrink-0 items-center gap-2.5">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-[#0F766E] text-white">
+            <span className="flex size-8 items-center justify-center rounded-full bg-[#0F766E] text-white">
               <svg className="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
               </svg>
             </span>
-            <span className="text-[16px] font-semibold tracking-tight text-[#0F172A]">Lost &amp; Found</span>
-            <span className="hidden items-center rounded-full bg-[#CCFBF1] px-2 py-0.5 text-[11px] font-medium text-[#0F766E] sm:inline-flex">
-              Privacy-First
-            </span>
+            <span className="font-display text-lg font-bold tracking-tight text-[#0F172A]">Lost &amp; Found</span>
           </Link>
 
           <button
@@ -138,13 +135,13 @@ export default function Layout() {
         </div>
       </header>
 
-      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8 sm:px-6 focus:outline-none">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8 focus:outline-none">
         <Outlet />
       </main>
 
-      <footer className="border-t border-[#E2E8F0] bg-white transition-colors duration-200">
-        <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-4 px-4 py-8 text-[13px] text-[#64748B] sm:flex-row sm:px-6">
-          <span className="font-semibold text-[#0F172A]">Lost &amp; Found · Privacy-first global recovery</span>
+      <footer className="border-t border-[#E2E8F0] bg-[#F8FAFC]">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-8 text-[13px] text-[#64748B] sm:flex-row sm:px-6 lg:px-8">
+          <span className="font-display text-base font-semibold text-[#0F172A]">Lost &amp; Found · Privacy-first global recovery</span>
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-6">
             <Link to="/how-it-works" className="hover:text-[#0F172A]">{tr('footer.howItWorks')}</Link>
             <Link to="/safety" className="hover:text-[#0F172A]">{tr('footer.safety')}</Link>

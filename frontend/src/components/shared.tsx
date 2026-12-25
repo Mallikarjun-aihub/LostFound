@@ -30,8 +30,8 @@ export function TypeBadge({ type }: { type: string }) {
   const lost = type === 'LOST'
   return (
     <span
-      className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide ${
-        lost ? 'bg-rose-100 text-rose-900' : 'bg-teal-100 text-teal-900'
+      className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+        lost ? 'bg-[#FFF7ED] text-[#C2410C]' : 'bg-[#ECFDF5] text-[#0F766E]'
       }`}
     >
       {t(`type.${type}` as MessageKey)}
@@ -43,32 +43,42 @@ export function ItemCard({ item, timeZone }: { item: ItemSummary; timeZone: stri
   return (
     <Link
       to={`/items/${item.id}`}
-      className="group flex flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0F766E]/50 hover:shadow-md"
+      className="group flex h-full flex-col justify-between overflow-hidden rounded-xl border border-[#E2E8F0] bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0F766E]/50 hover:shadow-md"
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-[#F8FAFC]">
-        {item.thumb_url ? (
-          <img src={mediaUrl(item.thumb_url)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
-        ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-1.5 text-[#94A3B8]">
-            <svg className="size-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 19.5h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
-            </svg>
-            <span className="text-xs font-medium">No photo</span>
-          </div>
-        )}
-      </div>
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <TypeBadge type={item.report_type} />
-          {item.status !== 'open' && <StatusBadge status={item.status} />}
+      <div>
+        <div className="relative aspect-[4/3] overflow-hidden bg-[#F1F5F9]">
+          {item.thumb_url ? (
+            <img src={mediaUrl(item.thumb_url)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+          ) : (
+            <div className="flex h-full flex-col items-center justify-center gap-1.5 text-[#94A3B8]">
+              <svg className="size-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 19.5h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
+              </svg>
+              <span className="text-xs font-medium">No photo</span>
+            </div>
+          )}
         </div>
-        <h3 className="font-semibold leading-snug text-[#0F172A] group-hover:text-[#0F766E]">{item.title}</h3>
-        <p className="text-sm text-[#64748B]">
-          {[item.city, countryName(item.country_code)].filter(Boolean).join(', ')}
-        </p>
-        <p className="mt-auto border-t border-[#E2E8F0] pt-2.5 font-mono text-[11px] text-[#64748B]">
-          {item.report_type === 'LOST' ? 'Lost' : 'Found'} {formatDate(item.event_at, timeZone)} · {item.category_name}
-        </p>
+        <div className="flex flex-col gap-1.5 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-medium text-[#64748B]">{item.category_name}</span>
+            <div className="flex items-center gap-1.5">
+              {item.status !== 'open' && <StatusBadge status={item.status} />}
+              <TypeBadge type={item.report_type} />
+            </div>
+          </div>
+          <h3 className="font-semibold leading-snug text-[#0F172A] group-hover:text-[#0F766E]">{item.title}</h3>
+          <p className="text-[13px] text-[#64748B]">
+            {[item.city, countryName(item.country_code)].filter(Boolean).join(', ')}
+          </p>
+        </div>
+      </div>
+      <div className="flex items-center justify-between border-t border-[#E2E8F0] px-4 py-3 text-xs">
+        <span className="font-medium text-[#64748B] tabular-nums">
+          {formatDate(item.event_at, timeZone)}
+        </span>
+        <span className="font-semibold text-[#0F766E] group-hover:text-[#0D645D]">
+          View details
+        </span>
       </div>
     </Link>
   )

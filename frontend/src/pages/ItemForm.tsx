@@ -48,7 +48,7 @@ function FormBody({ type, item }: { type: 'LOST' | 'FOUND'; item?: Item }) {
   const locked = item?.status === 'claim_pending'
 
   const all = cats.data ?? []
-  const parents = all.filter((c) => c.parent_id === null)
+  const parents = all.filter((c) => c.parent_id === null && !c.is_blocked)
   const initialCat = item?.category
   const [parentId, setParentId] = useState(initialCat ? String(initialCat.parent_id ?? initialCat.id) : '')
   const [childId, setChildId] = useState(initialCat?.parent_id ? String(initialCat.id) : '')

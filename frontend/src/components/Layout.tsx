@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { discoveryApi } from '../api'
+import { discoveryApi, reports } from '../api'
 import { useAuth } from '../auth/AuthContext'
 import { isRtl, t, type MessageKey } from '../i18n'
 import { Button } from './ui'
@@ -16,6 +16,7 @@ export default function Layout() {
   useEffect(() => {
     document.documentElement.classList.remove('dark')
     localStorage.removeItem('lf_theme')
+    reports.categories().catch(() => {})
   }, [])
 
   useEffect(() => {

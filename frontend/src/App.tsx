@@ -2,32 +2,24 @@ import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import RequireAuth from './components/RequireAuth'
+import ClaimDetail from './pages/ClaimDetail'
+import ForgotPassword from './pages/ForgotPassword'
 import Home from './pages/Home'
+import { About, Contact, Faq, HowItWorks, Privacy, Safety, Terms } from './pages/Info'
+import ItemDetail from './pages/ItemDetail'
+import ItemForm from './pages/ItemForm'
 import Login from './pages/Login'
+import { Messages, MyClaims, MyReports } from './pages/MyLists'
+import NotFound from './pages/NotFound'
+import Notifications from './pages/Notifications'
+import Organizations from './pages/Organizations'
 import Register from './pages/Register'
+import ResetPassword from './pages/ResetPassword'
+import Saved from './pages/Saved'
 import Search from './pages/Search'
+import Settings from './pages/Settings'
+import VerifyEmail from './pages/VerifyEmail'
 
-const ClaimDetail = lazy(() => import('./pages/ClaimDetail'))
-const ForgotPassword = lazy(() => import('./pages/ForgotPassword'))
-const HowItWorks = lazy(() => import('./pages/Info').then((m) => ({ default: m.HowItWorks })))
-const Safety = lazy(() => import('./pages/Info').then((m) => ({ default: m.Safety })))
-const About = lazy(() => import('./pages/Info').then((m) => ({ default: m.About })))
-const Faq = lazy(() => import('./pages/Info').then((m) => ({ default: m.Faq })))
-const Contact = lazy(() => import('./pages/Info').then((m) => ({ default: m.Contact })))
-const Terms = lazy(() => import('./pages/Info').then((m) => ({ default: m.Terms })))
-const Privacy = lazy(() => import('./pages/Info').then((m) => ({ default: m.Privacy })))
-const ItemDetail = lazy(() => import('./pages/ItemDetail'))
-const ItemForm = lazy(() => import('./pages/ItemForm'))
-const MyReports = lazy(() => import('./pages/MyLists').then((m) => ({ default: m.MyReports })))
-const MyClaims = lazy(() => import('./pages/MyLists').then((m) => ({ default: m.MyClaims })))
-const Messages = lazy(() => import('./pages/MyLists').then((m) => ({ default: m.Messages })))
-const NotFound = lazy(() => import('./pages/NotFound'))
-const Notifications = lazy(() => import('./pages/Notifications'))
-const Organizations = lazy(() => import('./pages/Organizations'))
-const ResetPassword = lazy(() => import('./pages/ResetPassword'))
-const Saved = lazy(() => import('./pages/Saved'))
-const Settings = lazy(() => import('./pages/Settings'))
-const VerifyEmail = lazy(() => import('./pages/VerifyEmail'))
 const AdminLayout = lazy(() => import('./pages/admin/AdminPages').then((m) => ({ default: m.AdminLayout })))
 const AdminOverview = lazy(() => import('./pages/admin/AdminPages').then((m) => ({ default: m.AdminOverview })))
 const AdminReports = lazy(() => import('./pages/admin/AdminPages').then((m) => ({ default: m.AdminReports })))

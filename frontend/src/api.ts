@@ -103,38 +103,74 @@ function refreshSession(): Promise<boolean> {
   return refreshing
 }
 
+const getCache = new Map<string, { ts: number; data: unknown }>()
+const inflightGet = new Map<string, Promise<unknown>>()
+const CACHE_TTL_MS = 20_000
+
+function isCacheableGet(path: string): boolean {
+  return !path.startsWith('/users/me') && !path.startsWith('/notifications') && !path.startsWith('/conversations') && !path.startsWith('/auth/')
+}
+
 export async function apiFetch<T>(
   path: string,
   options: { method?: string; body?: unknown } = {},
   canRetry = true,
 ): Promise<T> {
-  let response: Response
-  const isForm = options.body instanceof FormData
-  try {
-    response = await fetch(`${API}${path}`, {
-      method: options.method ?? 'GET',
-      headers: {
-        'X-Requested-With': 'fetch', // CSRF defence: the backend requires this header
-        // For file uploads the browser sets the Content-Type itself.
-        ...(options.body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {}),
-      },
-      body: options.body === undefined ? undefined : isForm ? (options.body as FormData) : JSON.stringify(options.body),
-    })
-  } catch {
-    throw new ApiError(0, 'network', 'Cannot reach the server. Check your connection.')
+  const method = (options.method ?? 'GET').toUpperCase()
+  if (method !== 'GET') {
+    getCache.clear()
+  } else if (isCacheableGet(path)) {
+    const hit = getCache.get(path)
+    if (hit && Date.now() - hit.ts < CACHE_TTL_MS) {
+      return hit.data as T
+    }
+    const existing = inflightGet.get(path)
+    if (existing) return existing as Promise<T>
   }
 
-  // Access token expired? Quietly get a new one and retry once.
-  if (response.status === 401 && canRetry && !path.startsWith('/auth/')) {
-    if (await refreshSession()) return apiFetch<T>(path, options, false)
-  }
+  const run = (async (): Promise<T> => {
+    let response: Response
+    const isForm = options.body instanceof FormData
+    try {
+      response = await fetch(`${API}${path}`, {
+        method,
+        headers: {
+          'X-Requested-With': 'fetch', // CSRF defence: the backend requires this header
+          // For file uploads the browser sets the Content-Type itself.
+          ...(options.body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {}),
+        },
+        body: options.body === undefined ? undefined : isForm ? (options.body as FormData) : JSON.stringify(options.body),
+      })
+    } catch {
+      throw new ApiError(0, 'network', 'Cannot reach the server. Check your connection.')
+    }
 
-  if (!response.ok) {
-    const body = await response.json().catch(() => null)
-    throw buildError(response.status, body)
+    // Access token expired? Quietly get a new one and retry once.
+    if (response.status === 401 && canRetry && !path.startsWith('/auth/')) {
+      if (await refreshSession()) return apiFetch<T>(path, options, false)
+    }
+
+    if (!response.ok) {
+      const body = await response.json().catch(() => null)
+      throw buildError(response.status, body)
+    }
+    if (response.status === 204) return undefined as T
+    const data = (await response.json()) as T
+    if (method === 'GET' && isCacheableGet(path)) {
+      getCache.set(path, { ts: Date.now(), data })
+    }
+    return data
+  })()
+
+  if (method === 'GET' && isCacheableGet(path)) {
+    inflightGet.set(path, run)
+    try {
+      return await run
+    } finally {
+      inflightGet.delete(path)
+    }
   }
-  if (response.status === 204) return undefined as T
-  return (await response.json()) as T
+  return run
 }
 
 type Message = { message: string }

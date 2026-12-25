@@ -21,26 +21,26 @@ export default function Layout() {
 
   useEffect(() => {
     const titles: Record<string, string> = {
-      '/': 'Lost & Found — Precision Ledger',
-      '/search': 'Search Listings · Lost & Found',
-      '/report/lost': 'Report Lost Item · Lost & Found',
-      '/report/found': 'Report Found Item · Lost & Found',
-      '/login': 'Sign In · Lost & Found',
-      '/register': 'Create Account · Lost & Found',
-      '/how-it-works': 'How It Works · Lost & Found',
-      '/safety': 'Safety Guide · Lost & Found',
-      '/about': 'About · Lost & Found',
-      '/faq': 'Help & FAQ · Lost & Found',
-      '/contact': 'Contact · Lost & Found',
-      '/terms': 'Terms of Service · Lost & Found',
-      '/privacy': 'Privacy Notice · Lost & Found',
-      '/messages': 'Messages · Lost & Found',
-      '/saved': 'Saved · Lost & Found',
-      '/notifications': 'Notifications · Lost & Found',
-      '/organizations': 'Organizations · Lost & Found',
-      '/settings': 'Settings · Lost & Found',
+      '/': 'Reclaim — Neighborhood Discovery Hub',
+      '/search': 'Search Listings · Reclaim',
+      '/report/lost': 'Report Lost Item · Reclaim',
+      '/report/found': 'Report Found Item · Reclaim',
+      '/login': 'Sign In · Reclaim',
+      '/register': 'Create Account · Reclaim',
+      '/how-it-works': 'How It Works · Reclaim',
+      '/safety': 'Safety Guide · Reclaim',
+      '/about': 'About · Reclaim',
+      '/faq': 'Help & FAQ · Reclaim',
+      '/contact': 'Contact · Reclaim',
+      '/terms': 'Terms of Service · Reclaim',
+      '/privacy': 'Privacy Notice · Reclaim',
+      '/messages': 'Messages · Reclaim',
+      '/saved': 'Saved · Reclaim',
+      '/notifications': 'Notifications · Reclaim',
+      '/organizations': 'Organizations · Reclaim',
+      '/settings': 'Settings · Reclaim',
     }
-    document.title = titles[location.pathname] ?? 'Lost & Found'
+    document.title = titles[location.pathname] ?? 'Reclaim'
   }, [location.pathname])
 
   useEffect(() => {
@@ -81,7 +81,7 @@ export default function Layout() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
               </svg>
             </span>
-            <span className="font-display text-lg font-bold tracking-tight text-[#0F172A]">Lost &amp; Found</span>
+            <span className="font-display text-lg font-bold tracking-tight text-[#0F172A]">Reclaim</span>
           </Link>
 
           <button
@@ -142,7 +142,7 @@ export default function Layout() {
 
       <footer className="border-t border-[#E2E8F0] bg-[#F8FAFC]">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-8 text-[13px] text-[#64748B] sm:flex-row sm:px-6 lg:px-8">
-          <span className="font-display text-base font-semibold text-[#0F172A]">Lost &amp; Found · Privacy-first global recovery</span>
+          <span className="font-display text-base font-semibold text-[#0F172A]">Reclaim · Privacy-first global recovery</span>
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-6">
             <Link to="/how-it-works" className="hover:text-[#0F172A]">{tr('footer.howItWorks')}</Link>
             <Link to="/safety" className="hover:text-[#0F172A]">{tr('footer.safety')}</Link>

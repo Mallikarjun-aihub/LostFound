@@ -61,7 +61,7 @@ export function Safety() {
 export function Terms() {
   return (
     <Doc title="Terms of service" draft>
-      <p>By using Lost &amp; Found you agree to use it honestly: post only items that are really lost or found, claim only items that are really yours, and never use the site to sell found property.</p>
+      <p>By using Reclaim you agree to use it honestly: post only items that are really lost or found, claim only items that are really yours, and never use the site to sell found property.</p>
       <ul>
         <li>You must meet the minimum age shown at registration.</li>
         <li>Moderators may hide or remove content and suspend accounts that break these rules. You can appeal.</li>
@@ -88,9 +88,9 @@ export function Privacy() {
 
 export function About() {
   return (
-    <Doc title="About Lost & Found">
+    <Doc title="About Reclaim">
       <p>
-        Lost &amp; Found is a global, privacy-first platform built to replace fragmented notice boards, social media
+        Reclaim is a global, privacy-first platform built to replace fragmented notice boards, social media
         posts, and paper registers with one trusted recovery workflow.
       </p>
       <h2>Our principles</h2>

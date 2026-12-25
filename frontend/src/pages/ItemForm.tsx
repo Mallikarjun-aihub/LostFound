@@ -183,7 +183,7 @@ function FormBody({ type, item }: { type: 'LOST' | 'FOUND'; item?: Item }) {
           </div>
           {blocked && (
             <Alert kind="error">
-              This kind of item cannot be listed on Lost &amp; Found. If you found one, please contact the local police or authorities.
+              This kind of item cannot be listed on Reclaim. If you found one, please contact the local police or authorities.
             </Alert>
           )}
           {category?.is_high_risk && (
